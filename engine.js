@@ -49,11 +49,13 @@ const splits={
  H:[[],['sq bench cr drl side calf'],['sq bench cr curl side tri','rdl im lat lp bi calf'],['sq bench cr curl side','rdl im lat ext bi','lp incl sr lc tri calf'],['bench cr dp lat tri','sq drl calf abs','im sr np side bi','rdl lp curl mc abs'],['bench dp im tri','cr lat rear bi','sq drl ext calf','incl sr np side tri','rdl lp curl abs calf']],
  P:[[],['sq bench dl cr bi'],['sq bench cr curl side','dl bench lat lp tri'],['sq bench cr curl abs','bench high lat side tri','dl ohp sr lp bi'],['bench cr ohp tri','sq rdl calf abs','bench lat inc bi','dl fs curl abs'],['sq cr ext abs','bench lat tri side','dl curl calf abs','ohp bench sr bi','high rdl np rear calf']]
 }
+const directLoad=id=>id!=='ap'&&db[id]?.eq!==4
+const externalVolume=rows=>rows.reduce((v,s)=>v+(s.id==='ap'?0:s.kg*s.reps),0)
 function prescribe(id,c,p){
  const d=db[id],power=c.mode==='P'&&big.includes(id),heavy=power||d.stress===3,iso=d.stress===1
  let lo=power?3:heavy?5:iso?10:6,hi=power?5:heavy?8:iso?15:10
  let n=power&&c.days>1?3:2,rest=heavy?p.heavy:iso?Math.min(90,p.rest):p.rest,w=heavy?2:iso?0:1
- let rpe=p.level==='เริ่มต้น'?Math.min(p.rpe,8):p.rpe,top=p.style!=='Straight Sets'&&!iso
+ let rpe=p.level==='เริ่มต้น'?Math.min(p.rpe,8):p.rpe,top=directLoad(id)&&p.style!=='Straight Sets'&&!iso
  if((c.kind==='ประคอง'||p.goal==='รักษาระดับ')&&n>2)n=2
  if(c.ease!=='ปกติ'){n=Math.max(1,n-1);rpe=Math.max(5,rpe-(c.ease==='กลับมาฝึก'?2:1));top=false}
  return {id,n,w,lo,hi,rpe,rest,kg:'',top:top&&n>1}
@@ -101,7 +103,7 @@ function generate(c,p){
 }
 function target(x,j){return {lo:x.lo+(x.top&&j>0?2:0),hi:x.hi+(x.top&&j>0?2:0),rpe:x.rpe-(x.top&&j>0?.5:0)}}
 function blank(x,warm=false,j=0){return {warm,kg:'',reps:'',rpe:'',rir:'',done:false,rest:0,...{aim:target(x,j)}}}
-function live(x){return {...clone(x),goalSets:x.n,skip:false,note:'',sets:Array.from({length:x.w+x.n},(_,j)=>blank(x,j<x.w,Math.max(0,j-x.w)))}}
+function live(x){if(!directLoad(x.id))x={...x,top:false};return {...clone(x),goalSets:x.n,skip:false,note:'',sets:Array.from({length:x.w+x.n},(_,j)=>blank(x,j<x.w,Math.max(0,j-x.w)))}}
 const working=x=>x.sets.filter(s=>s.done&&!s.warm)
 const recorded=logs=>logs.flatMap(l=>l.xs.flatMap(x=>working(x).map(s=>({...s,id:x.id,time:l.time}))))
 function coverage(rows,p){
@@ -112,7 +114,7 @@ function coverage(rows,p){
  })
 }
 function planned(days){return days.flatMap((d,i)=>d.xs.flatMap(x=>Array.from({length:x.n},()=>({id:x.id,time:i}))))}
-const epley=s=>s.id!=='ap'&&s.kg>0&&s.reps<=10?(s.reps===1?s.kg:s.kg*(1+s.reps/30)):0
+const epley=s=>directLoad(s.id)&&s.kg>0&&s.reps<=10?(s.reps===1?s.kg:s.kg*(1+s.reps/30)):0
 function prior(logs,id,limit=Infinity){
  const found=[]
  for(let i=logs.length-1;i>=0&&found.length<limit;i--){
@@ -164,13 +166,14 @@ function increment(id,p){
  return {step:p.steps?.[id]??(iso?p.smallStep:p.step),limit:iso?p.isoLimit:p.limitPct}
 }
 function backoff(load,id,p){
+ if(!directLoad(id))return null
  let {step}=increment(id,p)
  // Increment means the smallest available change relative to the top set.
  let diff=Math.max(1,Math.round(load*p.drop/100/step))*step
  return diff>=load||diff/load*100>p.drop+5?null:+(load-diff).toFixed(3)
 }
 function patternTrend(x,hist,p){
- if(hist.length<p.window)return ''
+ if(!directLoad(x.id)||hist.length<p.window)return ''
  let recent=hist.slice(-p.window)
  if(recent.some((h,i)=>h.top!==x.top||h.lo!==x.lo||h.hi!==x.hi||h.skip||working(h).length!==h.n||h.n!==x.n||working(h).some(s=>s.rpe==='')||(i&&h.time-recent[i-1].time>=p.daysOff*86400000)))return ''
  let best=recent.map(h=>working(h).reduce((a,b)=>epley(b)>epley(a)?b:a))

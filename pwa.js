@@ -38,7 +38,7 @@
  }
  function open(){
   modal('ติดตั้งและใช้ออฟไลน์',`<div id="pwaPanel">
-   <div class="pwa-app"><img src="icon192.png?v=231" width="54" height="54" alt=""><div><strong>Liftday</strong><small>เวอร์ชัน 2.3.0</small></div><span id="pwaNetwork"></span></div>
+   <div class="pwa-app"><img src="icon192.png?v=260" width="54" height="54" alt=""><div><strong>Liftday</strong><small>เวอร์ชัน 2.6.0</small></div><span id="pwaNetwork"></span></div>
    <section class="pwa-box" role="status"><strong data-pwa="checking">กำลังตรวจไฟล์</strong><p id="pwaNote"></p><button id="pwaRepair" type="button" onclick="LiftPwa.retry()" hidden></button></section>
    <p role="status" id="pwaResult"></p>
    <button id="pwaInstall" type="button" class="primary" onclick="LiftPwa.install()" hidden>${phoneIcon} ติดตั้งแอป</button>
@@ -92,7 +92,7 @@
    await liftCache.installShell(repair,progress)
    if(current!==sequence)return
    if(sw.controller)audit()
-   const reg=await sw.register('./sw.js?v=231',{scope:'./',updateViaCache:'none'})
+   const reg=await sw.register('./sw.js?v=260',{scope:'./',updateViaCache:'none'})
    if(reg.installing)reg.installing.addEventListener('statechange',e=>{
     if(e.target.state==='redundant'&&status!=='ready')change('failed')
    })
