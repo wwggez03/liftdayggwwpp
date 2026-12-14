@@ -6,8 +6,6 @@
  nav{padding:5px max(5px,env(safe-area-inset-right)) var(--safe) max(5px,env(safe-area-inset-left));display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;box-shadow:0 -3px 15px #20184308}
  nav button{display:flex;min-height:55px;gap:3px;font-size:.79rem;line-height:1.3;padding:5px 0;min-width:0;border-radius:13px;white-space:nowrap}
  nav .icon{width:22px;height:22px}
- nav button:nth-child(3){background:#6544df;color:white}
- nav button:nth-child(3).selected{background:#5030c9;box-shadow:inset 0 -4px 0 #b7a6ff}
  nav button.selected:not(:nth-child(3)){color:var(--accent)}
  button,summary,label.check,input,select{touch-action:manipulation}
  button,input:not([type=checkbox]),select,summary,.check{min-height:44px}
@@ -69,31 +67,6 @@
  .stats strong{font-size:1.22rem;overflow-wrap:anywhere}
  .stats small{font-size:.82rem}
  .brand{margin:0}
- .hero{border-radius:20px;padding:18px 19px;min-height:200px;justify-content:center}
- .hero img{width:41%;right:2.5%;top:50%;filter:drop-shadow(4px 14px 10px #14095455)}
- .hero .badge{font-size:.78rem;line-height:1.5;background:#ffffff29;padding:4px 11px}
- .hero h2{font-size:clamp(1.48rem,6.7vw,2.1rem);margin-top:9px;letter-spacing:-.5px;max-width:62%}
- .hero.long h2{font-size:1.28rem}
- .hero p{margin:3px 0 9px;max-width:62%;font-size:.82rem;line-height:1.4}
- .hero .info{gap:10px;font-size:.84rem}
- .hero .info span{gap:4px}
- .hero button{margin-top:16px;padding:10px 18px;font-size:1rem;min-height:46px}
- .hero .info span:nth-child(2){display:none}
- .weekly{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;row-gap:7px}
- .weekly>.between:first-child{margin:0;flex-direction:column;align-items:flex-start;gap:4px}
- .weekly>.between h2{font-size:1rem}
- .weekly .weekSummary{flex-direction:row-reverse;gap:10px!important;text-align:right;flex-wrap:nowrap}
- .weekly .weekSummary>div:last-child small:first-child{display:none}
- .weekly .ring{width:64px}
- .weekly .ring div{width:calc(100% - 12px);height:calc(100% - 12px);font-size:.95rem;line-height:1.25}
- .weekly .ring small{font-size:.74rem}
- .weekly .weekSummary>div:last-child strong{font-size:1rem!important}
- .weekly .week{grid-column:1/-1;margin:0;gap:2px}
- .week div{display:grid;justify-items:center;flex:1;min-width:0}
- .week b{width:30px;height:30px;margin-top:3px}
- .weekly details{grid-column:1/-1;margin:0 0 -6px;border-top:1px solid var(--line)}
- .weekly summary{font-size:.875rem;color:var(--muted)}
- .weekly .adherence{margin:0 0 10px}
  /* Convert wide data tables into labeled rows. */
  .scroll:has(.mobileTable),.scroll:has(.routine){overflow:visible}
  .mobileTable,.mobileTable tbody,.mobileTable td{display:block;width:100%}
@@ -172,7 +145,7 @@
  .liftForm>.exercise{font-size:1.07rem}
  .liftForm .exercise small{font-size:.9rem}
  .setTabs{display:flex;flex-wrap:wrap;gap:7px;padding:15px 0 11px}
- .setTabs button{flex:1 1 48px;gap:4px;font-size:.875rem;padding:6px 3px;font-variant-numeric:tabular-nums}
+ .setTabs button{flex:1 1 66px;gap:4px;font-size:.875rem;padding:6px 3px;font-variant-numeric:tabular-nums}
  .setTabs .icon{width:15px;height:15px}
  .setTabs button:not(.primary):not(.positive){background:var(--bg)}
  .liftForm>.between strong{font-size:1.05rem}
@@ -206,17 +179,7 @@
  header small{font-size:.74rem}
  header .row button{font-size:.86rem;padding-inline:8px}
  header .row button:not(.round) .icon{display:none}
- .hero{padding:16px;min-height:192px}
- .hero img{width:39%;right:1%}
- .hero p{font-size:.77rem}
- .hero h2{font-size:1.4rem}
  .routine .symbol{display:none}
- .weekly .weekSummary{gap:7px!important}
- .weekly .weekSummary>div:last-child strong{font-size:.92rem!important}
- .weekly .ring{width:55px}
- .weekly .ring div{width:calc(100% - 10px);height:calc(100% - 10px)}
- .week b{width:27px;height:27px}
- .weekly .pill{font-size:.77rem;padding:4px 6px}
  .editorFold .symbol{display:none}
  .mobileTable.cols7 tr{grid-template-columns:repeat(2,minmax(0,1fr))}
  .mobileTable.cols7 td:nth-child(n+5):before{min-height:0}
@@ -237,8 +200,8 @@
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 @media(max-width:750px){
- .setTabs{gap:5px}
- .setTabs button{flex:1 1 44px;white-space:nowrap;padding:6px 1px;gap:2px}
+ .setTabs{gap:5px;display:grid;grid-template-columns:repeat(auto-fit,minmax(60px,1fr))}
+ .setTabs button{flex:1 1 65px;white-space:nowrap;padding:6px 1px;gap:2px}
  .setTabs button .icon{width:14px}
  .setTabs button[aria-pressed="true"]{box-shadow:0 3px 8px #5030c925}
  .setTabs button.positive{border-color:var(--soft)}
@@ -269,8 +232,6 @@
  .setTabs button{font-size:.8rem}
  .gym .liveHead{padding:10px 12px}
  .gym .liftForm{padding-inline:12px}
- .hero .info{gap:6px}
- .hero .info span{font-size:.8rem}
  .gym .liftForm .exercise small{font-size:.82rem}
 }
 @media(max-width:750px) and (max-height:735px){
@@ -293,12 +254,38 @@
 @media(min-width:751px) and (max-width:990px){
  .setrow{grid-template-columns:40px repeat(4,minmax(0,1fr)) 48px 44px}
  .grid{grid-template-columns:minmax(0,1.6fr) minmax(270px,1fr)}
- .hero img{right:0;width:37%}
- .hero h2{font-size:1.8rem}
- .hero .info{gap:10px}
 }
 @media(max-width:990px) and (orientation:landscape) and (max-height:500px){
  .typing nav{display:none}
  .typing #timer{display:none!important}
+}
+
+@media(max-width:990px){
+ nav button.selected{background:var(--lilac);color:var(--accent)}
+ nav button:not(.selected){background:transparent;color:var(--muted)}
+ .hero .info{font-size:.85rem}
+}
+@media(max-width:750px){
+ .hero{min-height:210px;padding:19px;border-radius:21px}
+ .hero img{width:43%;right:2%;top:6%;height:82%}
+ .hero h2{font-size:clamp(1.48rem,6.7vw,2rem)}
+ .hero p{font-size:.83rem;margin-bottom:10px}
+ .hero button{margin-top:15px;padding:10px 21px;min-height:46px}
+ .hero .info{gap:9px}
+ .weekly{gap:9px}
+ .weekly>.between:first-child{margin:0}
+ .weekly>small{font-size:.83rem}
+ .week b{margin-top:3px}
+ .move .symbol{width:36px;height:36px}
+ .move .symbol svg{width:24px}
+ .move summary{gap:8px;padding:12px 0}
+ .move b{font-size:.89rem}
+ .recordGrid input:focus{background:var(--paper);outline:2px solid var(--accent)}
+ .liveHead .bar{height:7px}
+}
+@media(max-width:370px){
+ .hero{padding:16px}.hero img{width:39%}
+ .hero .info{gap:6px;font-size:.8rem}
+ .move .symbol{display:none}.week b{width:27px;height:27px}
 }
 
