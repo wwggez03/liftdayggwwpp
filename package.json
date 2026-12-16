@@ -1,0 +1,1 @@
+{"name":"liftday","version":"3.3.0-preview.1","private":true,"scripts":{"test":"node tests/integration.cjs && node tests/matrix.cjs && node tests/migrate.cjs && node tests/sw.cjs","build":"node tests/build.cjs","bench":"node tests/perf.cjs"}}
