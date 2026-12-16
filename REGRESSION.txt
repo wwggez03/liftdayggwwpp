@@ -1,0 +1,41 @@
+PASS static build 15 files
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> liftday@3.3.0-preview.1 test
+> node tests/integration.cjs && node tests/matrix.cjs && node tests/migrate.cjs && node tests/sw.cjs
+
+PASS 11 view templates
+PASS 300 configs, equipment, variations, time
+PASS 7 formula displays, domain, scaling, VL
+PASS recovery, progression, calendar
+PASS start, timer, commit, restore, duplicate, v1, orphan, CSV, editor
+PASS quota, retry
+PASS 5 to 2 budget, fractional counting, filtering, HTML escaping, duplicates, invalid scope
+PASS six controls, 63 combinations, 61 exercises, exclusions and plans
+PASS direct toggle and restore
+PASS preview isolation, repeats, weekly totals, history filter, rollback
+PASS unavailable bars, explicit exclusions, 15-minute warning, transitions
+PASS reload
+16 H 15 [ 'air', 'hingeBW,pull' ]
+16 H 20 [ 'air,invRow', 'hingeBW,pull,push' ]
+16 H 30 [ 'air,invRow,push', 'hingeBW,pull,push' ]
+16 H 45 [ 'air,invRow,push,hingeBW', 'hingeBW,pull,push,calf' ]
+16 H 60 [ 'air,invRow,push,hingeBW', 'hingeBW,pull,push,calf' ]
+16 P 15 [ 'air', 'hingeBW,pull' ]
+16 P 20 [ 'air,invRow', 'hingeBW,pull,push' ]
+16 P 30 [ 'air,invRow,push', 'hingeBW,pull,push' ]
+16 P 45 [ 'air,invRow,push,hingeBW', 'hingeBW,pull,push' ]
+16 P 60 [ 'air,invRow,push,hingeBW', 'hingeBW,pull,push' ]
+31 H 15 [ 'sq', 'rdl' ]
+31 H 20 [ 'sq,cr', 'rdl,lat' ]
+31 H 30 [ 'sq,cr,im', 'rdl,lat,im' ]
+31 H 45 [ 'sq,cr,im,drl,side', 'rdl,lat,im,rear,bi' ]
+31 H 60 [ 'sq,cr,im,drl,side', 'rdl,lat,im,rear,bi,calf' ]
+31 P 15 [ 'sq', 'dl' ]
+31 P 20 [ 'sq,cr', 'dl,lat' ]
+31 P 30 [ 'sq,bench,cr', 'dl,bench,lat' ]
+31 P 45 [ 'sq,bench,cr,drl,side', 'dl,bench,lat,rear' ]
+31 P 60 [ 'sq,bench,cr,drl,side', 'dl,bench,lat,rear,tri' ]
+{ total: 3150, empty: 0, over: 0, wrong: 0, pairs: 256, possible: 256 }
+PASS real 2.6 code fixture: finished log, active session, paused timer and untouched v1 base
+PASS SW simulated install, interruption, scoped cleanup, offline shell and 14 assets
