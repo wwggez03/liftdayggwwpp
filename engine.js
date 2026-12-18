@@ -37,24 +37,6 @@ muscles.push('ปีกหลัง','ไม่ระบุ')
 for(const id of ['lat','np','ap','pull'])db[id].main=12
 for(const id of ['cr','sr','dr','row'])db[id].other.push(12)
 for(const id of ['dl','sumo','trap','rdl','drl','stiff'])db[id].other=db[id].other.filter(v=>v!==1&&v!==11)
-// Taxonomy v2: conservative primary/co-primary and secondary bookkeeping.
-const taxonomyVersion=2
-const taxonomyNotes={}
-for(const id of ['row','dr','cr','sr','invRow'])taxonomyNotes[id]='แนวศอก ระยะเคลื่อนไหวและการรองรับอาจเปลี่ยนการเน้นหลังส่วนบน/ปีกหลัง; ไม่ถือว่า row ทุกแบบให้ผลเท่ากัน'
-for(const id of ['lat','np','ap','pull']){db[id].other.push(4);taxonomyNotes[id]='ปีกหลังเป็นกลุ่มหลัก; ไหล่หลังและหน้าแขนอาจร่วมตามเทคนิค ข้อมูลการทำงานของกล้ามไม่ยืนยันการโตระยะยาว'}
-for(const id of ['sq','high','fs','ss','gs','air','splitBW','lp','hack'])taxonomyNotes[id]='หน้าขาเป็นหลักในทะเบียนแบบอนุรักษ์; ก้นอาจเป็นหลักร่วมตามความลึกและเทคนิค ไม่สรุปว่าก้นได้รับเพียงครึ่งเซตจริง'
-for(const id of ['dl','sumo','trap'])taxonomyNotes[id]='การยกจากพื้นใช้หลายกลุ่ม; ก้นเป็นหลักในการนับแบบง่าย สัดส่วนหน้าขา/หลังขา/กล้ามพยุงขึ้นกับ variant และเทคนิค ไม่เทียบการกระตุ้นข้าม variant'
-for(const id of ['rdl','drl','stiff'])taxonomyNotes[id]='ก้นและหลังขาเป็นกลุ่มหลักร่วมโดยประมาณ; ไม่เทียบเท่าท่างอเข่า ไม่รวมกล้ามพยุงเป็นเซตตรง'
-for(const id of ['ohp','dp','mp'])taxonomyNotes[id]='ไหล่หน้าหลัก; ไหล่ข้างมีส่วนร่วมและอาจเด่นต่างกันตามแนวแรง/เทคนิค ไม่ถือค่ารองเป็นปริมาณกระตุ้นจริง'
-for(const id of ['side','cs','ms'])taxonomyNotes[id]='ไหล่ข้างหลักในการนับ; การกระตุ้นขึ้นกับแนวแรงและ ROM ไม่รับรองว่าเครื่อง/ดัมเบล/เคเบิลเทียบเท่า'
-for(const id of ['inc','incl','im','bench','dbp','press','push','floorPush'])taxonomyNotes[id]='กลุ่มอกเป็นหลักในทะเบียน; ไหล่หน้าและไตรเซปส์ร่วมตามแนวแรงและมุม'
-db.cg.other.push(8);taxonomyNotes.cg='เน้นกลุ่มก้น; หลังขาอาจร่วมตามตำแหน่งเข่า/แนวแรง ไม่พิสูจน์ความเทียบเท่ากับ RDL หรือท่าอื่น'
-for(const id of ['calf','dc','mc'])taxonomyNotes[id]='ไม่แยก gastrocnemius และ soleus; มุมเข่าเปลี่ยนการเน้น'
-for(const [id,d] of Object.entries(db)){
- d.primary=[d.main,...(['rdl','drl','stiff'].includes(id)?[9]:[])]
- d.other=[...new Set(d.other)].filter(m=>!d.primary.includes(m))
- d.taxonomyVersion=taxonomyVersion;d.taxonomyNote=taxonomyNotes[id]??'จัดกลุ่มตามรูปแบบท่าโดยประมาณ ไม่ใช้การนับเซตแทนผลการกระตุ้นหรือการประเมินทางคลินิก'
-}
 // Last-resort pattern alternatives never inherit a load or count as the original lift.
 const alternatives={
  sq:['lp','hack','air','splitBW','ce'],high:['lp','hack','air','splitBW'],fs:['lp','air','splitBW'],gs:['sq','lp','air','splitBW','ce'],
@@ -64,7 +46,7 @@ const alternatives={
  curl:['slide','hingeBW'],lc:['slide','hingeBW'],cr:['invRow'],sr:['invRow'],lat:['ap','pull'],np:['ap','pull']
 }
 const keys=Object.keys(db),big=['sq','bench','dl'],clone=structuredClone
-const defaults={goal:'เพิ่มกล้ามเนื้อ',level:'เริ่มต้น',focus:3,focusId:'side-delt',gear:['cr','im'],buffer:3,checks:[],hold:'',medicalReview:null,changes:{},factor:.5,scope:'all',formula:'Epley',minimumKg:20,injury:'',limit:'',avoid:[],excluded:[],fav:[],eq:[0,1,2,3,4],step:2.5,smallStep:0.5,limitPct:5,isoLimit:5,band:2,steps:{},fractional:true,style:'Straight Sets',rpe:8,rest:120,heavy:180,hard:6,daysOff:14,low:2,high:4,window:3,drop:10,recent:48,minimum:5,mild:2,accum:3,streak:2,base:5,setup:90,warmTime:105,setTime:45,repTime:4,dark:false,sound:false,vibrate:false,notify:false}
+const defaults={goal:'เพิ่มกล้ามเนื้อ',level:'เริ่มต้น',focus:3,focusId:'side-delt',gear:['cr','im'],buffer:3,checks:[],hold:'',changes:{},factor:.5,scope:'all',formula:'Epley',minimumKg:20,injury:'',limit:'',avoid:[],excluded:[],fav:[],eq:[0,1,2,3,4],step:2.5,smallStep:0.5,limitPct:5,isoLimit:5,band:2,steps:{},fractional:true,style:'Straight Sets',rpe:8,rest:120,heavy:180,hard:6,daysOff:14,low:2,high:4,window:3,drop:10,recent:48,minimum:5,mild:2,accum:3,streak:2,base:5,setup:90,warmTime:105,setTime:45,repTime:4,dark:false,sound:false,vibrate:false,notify:false}
 const splits={
  H:[[],['sq bench cr drl side calf'],['sq bench cr curl side tri','rdl im lat lp bi calf'],['sq bench cr curl side','rdl im lat ext bi','lp incl sr lc tri calf'],['bench cr dp lat tri','sq drl calf abs','im sr np side bi','rdl lp curl mc abs'],['bench dp im tri','cr lat rear bi','sq drl ext calf','incl sr np side tri','rdl lp curl abs calf']],
  P:[[],['sq bench dl cr bi'],['sq bench cr curl side','dl bench lat lp tri'],['sq bench cr curl abs','bench high lat side tri','dl ohp sr lp bi'],['bench cr ohp tri','sq rdl calf abs','bench lat inc bi','dl fs curl abs'],['sq cr ext abs','bench lat tri side','dl curl calf abs','ohp bench sr bi','high rdl np rear calf']]
@@ -86,7 +68,7 @@ let clockPrefs=defaults
 const muscleIds=Object.freeze(['chest','upper-back','front-delt','side-delt','rear-delt','biceps','triceps','quadriceps','hamstrings','glutes','calves','core','lats'])
 const focusIndex=p=>Number.isInteger(p?.focus)&&p.focus>=0&&p.focus<13?p.focus:13
 const focusName=i=>i===13?'ไม่เน้น':muscles[i]
-const directFor=(id,i)=>!!db[id]&&i>=0&&i<13&&(db[id].primary??[db[id].main]).includes(i)
+const directFor=(id,i)=>!!db[id]&&i>=0&&i<13&&(db[id].main===i||(i===9&&['rdl','drl','stiff'].includes(id)))
 const priorityStatus=(a,t)=>!t?'NOT_APPLICABLE':a>=t?'MET':a?'PARTIAL':'UNMET'
 function priorityReport(plan,p,start=0,n=plan.c.days){
  const spec=plan.focusSpec,idx=muscleIds.indexOf(spec?.id),f=idx<0?13:idx
@@ -98,8 +80,8 @@ function priorityReport(plan,p,start=0,n=plan.c.days){
 }
 function prioritize(plan,p){
  const {days,c}=plan,f=focusIndex(p)
- const limited=c.kind==='ประคอง'||c.ease!=='ปกติ'||p.goal==='รักษาระดับ'||c.cap<45||p.priorityBlocked===true||medicalGate(p)||assess(p.checks||[],p.hold)[0]>=2
- plan.focusSpec={id:muscleIds[f]??'none',rule:2,limited,baseline:count(days.flatMap(d=>d.xs)),policy:'reallocate-only',taxonomyVersion}
+ const limited=c.kind==='ประคอง'||c.ease!=='ปกติ'||p.goal==='รักษาระดับ'||c.cap<45||p.priorityBlocked===true||assess(p.checks||[],p.hold)[0]>=2
+ plan.focusSpec={id:muscleIds[f]??'none',rule:2,limited,baseline:count(days.flatMap(d=>d.xs)),policy:'reallocate-only'}
  if(f===13||limited)return
  const candidates=keys.filter(id=>!db[id].custom&&directFor(id,f)&&allowed(id,p))
  .sort((a,b)=>db[a].stress-db[b].stress||Number(p.fav.includes(b))-Number(p.fav.includes(a))||a.localeCompare(b,'en'))
@@ -247,7 +229,7 @@ function coverage(rows,p){
  return muscles.map((name,i)=>{
   const direct=id=>i===13?db[id]?.main===13:directFor(id,i)
   let a=rows.filter(r=>direct(r.id)),b=rows.filter(r=>i<13&&!direct(r.id)&&db[r.id]?.other.includes(i))
-  return {name,d:a.length,weighted:a.length+b.length*(p.factor??.5),ind:b.length,hard:a.filter(r=>effortKnown(r)&&r.rpe>=p.hard).length,freq:new Set(a.map(r=>r.time>1000000?dayKey(r.time):r.time)).size}
+  return {name,d:a.length,weighted:a.length+b.length*(p.factor??.5),ind:b.length,hard:a.filter(r=>r.rpe!==''&&r.rpe>=p.hard).length,freq:new Set(a.map(r=>r.time>1000000?dayKey(r.time):r.time)).size}
  })
 }
 function planned(days){return days.flatMap((d,i)=>d.xs.flatMap(x=>Array.from({length:x.n},()=>({id:x.id,time:i}))))}

@@ -3,7 +3,7 @@
 // This file also runs as a deferred page script. The window downloads the
 // bundle before worker registration, so the two paths share one file list.
 const liftCache=(()=>{
-const version='350'
+const version='340'
 const root=new URL('./',self.location.href).href
 const prefix=new URL(root).pathname==='/'?'liftday-app-v':'liftday-scope-'+encodeURIComponent(root)+'-v'
 const name=prefix+version
