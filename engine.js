@@ -24,33 +24,53 @@ group('งอเข่า',8,[],1,'เข่า','curl:Seated Leg Curl:2:ปก�
 group('งอศอก',5,[],1,'ศอก','bi:Dumbbell Curl:1|ez:EZ-Bar Curl:5|bc:Cable Curl:3|bb:Barbell Curl:0')
 group('เหยียดศอก',6,[],1,'ศอก','tri:Rope Pushdown:3|bar:Straight-Bar Pushdown:3|kick:Dumbbell Kickback:1:จำกัด')
 group('เขย่งเท้า',10,[],1,'ข้อเท้า','calf:Standing Calf Raise:4|dc:Dumbbell Calf Raise:1|mc:Machine Calf Raise:2:ปกติ:รองไหล่')
+group('เหยียดสะโพก',9,[],1,'สะโพก หลัง','cg:Cable Standing Hip Extension:3:ข้างเดียว')
 group('งอลำตัว',11,[],1,'หลัง','abs:Crunch:4|cc:Cable Crunch:3')
+group('กางไหล่แนวราบ',4,[1],1,'ไหล่','rf:Cable Reverse Fly:3')
+group('พับสะโพก',8,[9],1,'หลัง สะโพก','hingeBW:Bodyweight Hip Hinge:4')
+group('สควอต',7,[9],2,'เข่า หลัง สะโพก','splitBW:Bodyweight Split Squat:4')
+group('ดึงแนวนอน',1,[4,5,12],2,'หลัง ไหล่ ศอก','invRow:Inverted Row:4')
+group('ดันแนวนอน',0,[2,6],2,'ไหล่ ศอก','floorPush:Knee Push-up:4')
+db.floorPush.region+=' เข่า'
+muscles[1]='หลังส่วนบน'
+muscles.push('ปีกหลัง','ไม่ระบุ')
+for(const id of ['lat','np','ap','pull'])db[id].main=12
+for(const id of ['cr','sr','dr','row'])db[id].other.push(12)
+for(const id of ['dl','sumo','trap','rdl','drl','stiff'])db[id].other=db[id].other.filter(v=>v!==1&&v!==11)
+// Taxonomy v2: conservative primary/co-primary and secondary bookkeeping.
+const taxonomyVersion=2
+const taxonomyNotes={}
+for(const id of ['row','dr','cr','sr','invRow'])taxonomyNotes[id]='แนวศอก ระยะเคลื่อนไหวและการรองรับอาจเปลี่ยนการเน้นหลังส่วนบน/ปีกหลัง; ไม่ถือว่า row ทุกแบบให้ผลเท่ากัน'
+for(const id of ['lat','np','ap','pull']){db[id].other.push(4);taxonomyNotes[id]='ปีกหลังเป็นกลุ่มหลัก; ไหล่หลังและหน้าแขนอาจร่วมตามเทคนิค ข้อมูลการทำงานของกล้ามไม่ยืนยันการโตระยะยาว'}
+for(const id of ['sq','high','fs','ss','gs','air','splitBW','lp','hack'])taxonomyNotes[id]='หน้าขาเป็นหลักในทะเบียนแบบอนุรักษ์; ก้นอาจเป็นหลักร่วมตามความลึกและเทคนิค ไม่สรุปว่าก้นได้รับเพียงครึ่งเซตจริง'
+for(const id of ['dl','sumo','trap'])taxonomyNotes[id]='การยกจากพื้นใช้หลายกลุ่ม; ก้นเป็นหลักในการนับแบบง่าย สัดส่วนหน้าขา/หลังขา/กล้ามพยุงขึ้นกับ variant และเทคนิค ไม่เทียบการกระตุ้นข้าม variant'
+for(const id of ['rdl','drl','stiff'])taxonomyNotes[id]='ก้นและหลังขาเป็นกลุ่มหลักร่วมโดยประมาณ; ไม่เทียบเท่าท่างอเข่า ไม่รวมกล้ามพยุงเป็นเซตตรง'
+for(const id of ['ohp','dp','mp'])taxonomyNotes[id]='ไหล่หน้าหลัก; ไหล่ข้างมีส่วนร่วมและอาจเด่นต่างกันตามแนวแรง/เทคนิค ไม่ถือค่ารองเป็นปริมาณกระตุ้นจริง'
+for(const id of ['side','cs','ms'])taxonomyNotes[id]='ไหล่ข้างหลักในการนับ; การกระตุ้นขึ้นกับแนวแรงและ ROM ไม่รับรองว่าเครื่อง/ดัมเบล/เคเบิลเทียบเท่า'
+for(const id of ['inc','incl','im','bench','dbp','press','push','floorPush'])taxonomyNotes[id]='กลุ่มอกเป็นหลักในทะเบียน; ไหล่หน้าและไตรเซปส์ร่วมตามแนวแรงและมุม'
+db.cg.other.push(8);taxonomyNotes.cg='เน้นกลุ่มก้น; หลังขาอาจร่วมตามตำแหน่งเข่า/แนวแรง ไม่พิสูจน์ความเทียบเท่ากับ RDL หรือท่าอื่น'
+for(const id of ['calf','dc','mc'])taxonomyNotes[id]='ไม่แยก gastrocnemius และ soleus; มุมเข่าเปลี่ยนการเน้น'
+for(const [id,d] of Object.entries(db)){
+ d.primary=[d.main,...(['rdl','drl','stiff'].includes(id)?[9]:[])]
+ d.other=[...new Set(d.other)].filter(m=>!d.primary.includes(m))
+ d.taxonomyVersion=taxonomyVersion;d.taxonomyNote=taxonomyNotes[id]??'จัดกลุ่มตามรูปแบบท่าโดยประมาณ ไม่ใช้การนับเซตแทนผลการกระตุ้นหรือการประเมินทางคลินิก'
+}
+// Last-resort pattern alternatives never inherit a load or count as the original lift.
+const alternatives={
+ sq:['lp','hack','air','splitBW','ce'],high:['lp','hack','air','splitBW'],fs:['lp','air','splitBW'],gs:['sq','lp','air','splitBW','ce'],
+ lp:['sq','gs','air','splitBW','ce'],ext:['air','splitBW'],bench:['im','push','floorPush'],im:['bench','dbp','press','push','floorPush'],
+ incl:['dbp','push','floorPush'],inc:['bench','push','floorPush'],ohp:['push','floorPush'],dp:['push','floorPush'],
+ rdl:['trap','curl','hingeBW'],drl:['trap','curl','hingeBW'],dl:['trap','drl','curl','hingeBW'],
+ curl:['slide','hingeBW'],lc:['slide','hingeBW'],cr:['invRow'],sr:['invRow'],lat:['ap','pull'],np:['ap','pull']
+}
 const keys=Object.keys(db),big=['sq','bench','dl'],clone=structuredClone
-const defaults={goal:'เพิ่มกล้ามเนื้อ',level:'เริ่มต้น',focus:0,injury:'',limit:'',avoid:[],excluded:[],fav:[],eq:[0,1,2,3,4,5],step:2.5,smallStep:0.5,limitPct:10,isoLimit:5,band:2,steps:{},fractional:true,style:'Straight Sets',rpe:8,rest:120,heavy:180,hard:7,daysOff:14,low:2,high:4,window:3,drop:10,recent:48,minimum:5,mild:2,accum:3,streak:2,base:5,setup:90,warmTime:105,setTime:45,repTime:4,dark:false,sound:true,vibrate:false,notify:false}
-function allowed(id,p){let d=db[id];return p.eq.includes(d.eq)&&!p.excluded.includes(id)&&!p.avoid.some(a=>d.region.includes(a))}
-function tier(a,b,c){
- const x=db[a],y=db[b]
- if(a===b)return 0
- if(x.main===y.main){
-  if((x.eq===4)!==(y.eq===4))return 3
-  if(x.pattern==='สควอต'&&y.pattern===x.pattern&&(!['sq','high'].includes(a)||!['sq','high'].includes(b)))return 2
-  if(a==='ap'||b==='ap')return 2
-  if(x.pattern!==y.pattern)return [x.pattern,y.pattern].includes('เหยียดเข่า')||[x.pattern,y.pattern].includes('ดึงแนวตั้ง')?3:2
-  if(c.mode==='P'&&(big.includes(a)||big.includes(b)))return 2
-  return x.rom===y.rom&&x.stable===y.stable&&x.eq===y.eq?1:2
- }
- return (x.pattern==='พับสะโพก'&&y.pattern==='ยกจากพื้น'||y.pattern==='พับสะโพก'&&x.pattern==='ยกจากพื้น')?3:0
-}
-function choices(a,c,p){
- function rank(b){let y=db[b];return tier(a,b,c)*100+(y.eq!==db[a].eq)*4+y.stress+Math.abs(y.other.length-db[a].other.length)-p.fav.includes(b)*10}
- return keys.filter(b=>allowed(b,p)&&tier(a,b,c)).sort((b,d)=>rank(b)-rank(d))
-}
+const defaults={goal:'เพิ่มกล้ามเนื้อ',level:'เริ่มต้น',focus:3,focusId:'side-delt',gear:['cr','im'],buffer:3,checks:[],hold:'',medicalReview:null,changes:{},factor:.5,scope:'all',formula:'Epley',minimumKg:20,injury:'',limit:'',avoid:[],excluded:[],fav:[],eq:[0,1,2,3,4],step:2.5,smallStep:0.5,limitPct:5,isoLimit:5,band:2,steps:{},fractional:true,style:'Straight Sets',rpe:8,rest:120,heavy:180,hard:6,daysOff:14,low:2,high:4,window:3,drop:10,recent:48,minimum:5,mild:2,accum:3,streak:2,base:5,setup:90,warmTime:105,setTime:45,repTime:4,dark:false,sound:false,vibrate:false,notify:false}
 const splits={
  H:[[],['sq bench cr drl side calf'],['sq bench cr curl side tri','rdl im lat lp bi calf'],['sq bench cr curl side','rdl im lat ext bi','lp incl sr lc tri calf'],['bench cr dp lat tri','sq drl calf abs','im sr np side bi','rdl lp curl mc abs'],['bench dp im tri','cr lat rear bi','sq drl ext calf','incl sr np side tri','rdl lp curl abs calf']],
  P:[[],['sq bench dl cr bi'],['sq bench cr curl side','dl bench lat lp tri'],['sq bench cr curl abs','bench high lat side tri','dl ohp sr lp bi'],['bench cr ohp tri','sq rdl calf abs','bench lat inc bi','dl fs curl abs'],['sq cr ext abs','bench lat tri side','dl curl calf abs','ohp bench sr bi','high rdl np rear calf']]
 }
 const directLoad=id=>id!=='ap'&&db[id]?.eq!==4
-const externalVolume=rows=>rows.reduce((v,s)=>v+(s.id==='ap'?0:s.kg*s.reps),0)
+const externalVolume=rows=>rows.reduce((v,s)=>v+(volume(s)),0)
 function prescribe(id,c,p){
  const d=db[id],power=c.mode==='P'&&big.includes(id),heavy=power||d.stress===3,iso=d.stress===1
  let lo=power?3:heavy?5:iso?10:6,hi=power?5:heavy?8:iso?15:10
@@ -58,39 +78,156 @@ function prescribe(id,c,p){
  let rpe=p.level==='เริ่มต้น'?Math.min(p.rpe,8):p.rpe,top=directLoad(id)&&p.style!=='Straight Sets'&&!iso
  if((c.kind==='ประคอง'||p.goal==='รักษาระดับ')&&n>2)n=2
  if(c.ease!=='ปกติ'){n=Math.max(1,n-1);rpe=Math.max(5,rpe-(c.ease==='กลับมาฝึก'?2:1));top=false}
- return {id,n,w,lo,hi,rpe,rest,kg:'',top:top&&n>1}
+ return {id,n,w,lo,hi,rpe:Math.min(rpe,c.ease!=='ปกติ'?7:heavy?8:9),rest,kg:'',top:top&&n>1}
 }
 const count=xs=>xs.reduce((a,x)=>a+x.n,0)
 let clockPrefs=defaults
-function minutes(xs,p=clockPrefs){
- return Math.ceil((p.base*60+xs.reduce((s,x)=>s+p.setup+x.w*p.warmTime+Math.max(p.setTime,x.hi*p.repTime)+(x.n-1)*(Math.max(p.setTime,(x.hi+(x.top?2:0))*p.repTime)+x.rest),0))/60)
+// Legacy index order is frozen; unknown taxonomy is not a selectable focus.
+const muscleIds=Object.freeze(['chest','upper-back','front-delt','side-delt','rear-delt','biceps','triceps','quadriceps','hamstrings','glutes','calves','core','lats'])
+const focusIndex=p=>Number.isInteger(p?.focus)&&p.focus>=0&&p.focus<13?p.focus:13
+const focusName=i=>i===13?'ไม่เน้น':muscles[i]
+const directFor=(id,i)=>!!db[id]&&i>=0&&i<13&&(db[id].primary??[db[id].main]).includes(i)
+const priorityStatus=(a,t)=>!t?'NOT_APPLICABLE':a>=t?'MET':a?'PARTIAL':'UNMET'
+function priorityReport(plan,p,start=0,n=plan.c.days){
+ const spec=plan.focusSpec,idx=muscleIds.indexOf(spec?.id),f=idx<0?13:idx
+ const nDays=Math.max(0,Math.min(plan.c.days,n)),rows=coverage(planned(upcoming(plan,start,nDays)),p)
+ const m=f===13?{d:0,ind:0,weighted:0,freq:0}:rows[f]
+ const ft=f===13?0:Math.min(2,nDays),dt=f===13||!nDays?0:nDays===1?1:4
+ const reason=!spec?'legacy':f===13?'neutral':!nDays?'budget':spec.limited?'recovery_or_reduced':!keys.some(id=>!db[id].custom&&directFor(id,f)&&allowed(id,p))?'no_eligible_direct':m.freq<ft||m.d<dt?'bounded_search_or_manual_edit':'met'
+ return {...m,id:spec?.id??null,f,ft,dt,n:nDays,frequencyStatus:priorityStatus(m.freq,ft),volumeStatus:priorityStatus(m.d,dt),hardValidity:validPlan(plan,p)?'VALID':'INVALID',reason}
 }
-function fit(xs,cap,p=clockPrefs){
- while(minutes(xs,p)>cap&&xs.length){
-  const x=xs.at(-1)
-  if(xs.length>3)xs.pop()
-  else if(xs.some(x=>x.n>1)){const e=xs.findLast(x=>x.n>1);e.n--;if(e.n<2)e.top=false}
-  else xs.pop()
+function prioritize(plan,p){
+ const {days,c}=plan,f=focusIndex(p)
+ const limited=c.kind==='ประคอง'||c.ease!=='ปกติ'||p.goal==='รักษาระดับ'||c.cap<45||p.priorityBlocked===true||medicalGate(p)||assess(p.checks||[],p.hold)[0]>=2
+ plan.focusSpec={id:muscleIds[f]??'none',rule:2,limited,baseline:count(days.flatMap(d=>d.xs)),policy:'reallocate-only',taxonomyVersion}
+ if(f===13||limited)return
+ const candidates=keys.filter(id=>!db[id].custom&&directFor(id,f)&&allowed(id,p))
+ .sort((a,b)=>db[a].stress-db[b].stress||Number(p.fav.includes(b))-Number(p.fav.includes(a))||a.localeCompare(b,'en'))
+ const ds=d=>d.xs.reduce((v,x)=>v+(directFor(x.id,f)?x.n:0),0)
+ // Preserve all existing exercises and protect exposure; reallocate only sets.
+ // Donor selection explores several deterministic orderings, never cuts warm-ups/rest.
+ for(let round=0;round<10;round++){
+  const scores=days.map(ds),goal=c.days===1?days.length:Math.min(2,days.length)
+  const have=scores.filter(Boolean).length,total=scores.reduce((a,b)=>a+b,0)
+  if(have>=goal&&(c.days===1||total>=4))break
+  let best
+  for(let i=0;i<days.length;i++){
+   const d=days[i],current=scores[i]
+   if(have<goal&&current||!d.xs.length||current>=3)continue
+   const existing=d.xs.filter(x=>directFor(x.id,f)&&x.n<3).map(x=>x.id)
+   const options=[...new Set([...existing,...candidates.filter(id=>!d.xs.some(x=>x.id===id))])]
+   for(const id of options){
+    const old=d.xs.find(x=>x.id===id)
+    // Do not insert additional high-stress compounds or increase their effort.
+    if(!old&&db[id].stress>=3)continue
+    for(const n of [2,1]){
+     if(old&&old.n+n>3||c.days===1&&n>1||c.days>1&&n>Math.max(1,4-total))continue
+     if(old&&db[id].stress>=3)continue
+     for(let order=0;order<3;order++){
+      const xs=clone(d.xs),notes=[],limit=count(xs);let pen=0
+      const t=xs.find(x=>x.id===id)
+      if(t)t.n+=n
+      else xs.push({...prescribe(id,c,p),n,top:false,slot:i+'-focus-'+id,priority:'secondary'})
+      let steps=0
+      while((count(xs)>limit||minutes(xs,p)>c.cap)&&steps++<8){
+       const donors=xs.filter(x=>x.id!==id&&!directFor(x.id,f)&&x.n>1)
+       const cost=x=> (x.priority==='essential'?18:x.priority==='secondary'?4:0)+(big.includes(x.id)?25:0)+(p.fav.includes(x.id)?15:0)+db[x.id].stress*3+(x.n===2?2:0)
+       donors.sort((a,b)=>order===1?db[b.id].stress-db[a.id].stress||cost(a)-cost(b):order===2?b.rest-a.rest||cost(a)-cost(b):cost(a)-cost(b))
+       const x=donors[0];if(!x)break
+       pen+=cost(x);x.n--;if(x.n===1)x.top=false
+       notes.push('ลด '+db[x.id].name+' เหลือ '+x.n+' เซต')
+      }
+      if(count(xs)>limit||minutes(xs,p)>c.cap)continue
+      const lower=[7,8,9,10].includes(f)
+      const mismatch=c.kind==='ปกติ'&&c.days>=4&&!d.xs.some(x=>lower?[7,8,9,10].includes(db[x.id].main):![7,8,9,10,11].includes(db[x.id].main))
+      const near=days.some((_,j)=>scores[j]&&[1,days.length-1].includes(Math.abs(i-j)))
+      const score=(current?0:500)+n*70-pen-Number(mismatch)*20-Number(near)*5-db[id].stress*12+(old?12:0)
+      if(!best||score>best.score)best={i,xs,notes,score,id,n}
+     }
+    }
+   }
+  }
+  if(!best)break
+  days[best.i].xs=best.xs
+  days[best.i].miss.push(...best.notes,'จัดสรร '+db[best.id].name+' เพิ่ม '+best.n+' เซตเพื่อเน้น'+muscles[f]+' โดยไม่เพิ่มเซตรวม')
  }
- return xs
 }
 function generate(c,p){
  const len=c.kind==='ปกติ'?c.days:Math.min(c.days,3)
- return {name:c.mode==='H'?'Hypertrophy + Strength':'Powerbuilding',c:clone(c),days:splits[c.mode][len].map((line,i)=>{
+ const plan={version:1,template:[c.mode,c.days,c.cap,c.kind,c.ease].join('-'),name:c.mode==='H'?'Hypertrophy + Strength':'Powerbuilding',c:clone(c),days:(c.mode==='P'&&len===1?['sq bench cr drl','bench dl cr gs','dl im cr gs']:splits[c.mode][len]).map((line,i)=>{
   const names=len===4?['Upper A','Lower A','Upper B','Lower B']:len===5?(c.mode==='P'?['Squat','Bench','Deadlift','Upper','Lower']:['Push','Pull','Legs','Upper','Lower']):['Full Body A','Full Body B','Full Body C']
-  const used=[],miss=[]
+  if(c.mode==='P'&&len===5&&i===3)line='bench ohp sr bi'
+  if(len===2)line=i?(c.mode==='H'?'rdl im lat rear bi calf':'dl bench lat rear tri'):(c.mode==='H'?'sq im cr side drl':'sq bench cr side drl')
+  if(len===1&&c.mode==='H')line='gs im cr drl side rear'
+  const used=[],miss=[],source=new Map()
   for(const a of line.split(' ')){
    let id=allowed(a,p)?a:choices(a,c,p).find(b=>tier(a,b,c)<3&&!used.includes(b))
-   if(id&&!used.includes(id))used.push(id);else miss.push(db[a].name)
+   if(a==='cr'&&len===2&&id==='dr'&&used.length){
+    const fitsRow=k=>minutes([used[0],k].map(t=>({...prescribe(t,c,p),n:1,top:false})),p)<=c.cap
+    if(!fitsRow(id))id=['sr','row'].find(k=>allowed(k,p)&&!used.includes(k)&&fitsRow(k))||id
+   }
+   if(!id)id=(alternatives[a]||[]).find(k=>allowed(k,p)&&!used.includes(k))
+   if(!id&&['bench','incl','inc'].includes(a)&&allowed('im',p))id='im'
+   const reason=restrictions(a,p).join(' • ')
+   if(!id||used.includes(id)){
+    const detail=id?'มี '+db[id].name+' ในวันนี้แล้ว':'ไม่มีท่าทดแทนที่ตรงเงื่อนไข'
+    miss.push('เว้น '+db[a].name+' — '+[reason,detail].filter(Boolean).join(' • '))
+   }else{
+    used.push(id)
+    source.set(id,{a,reason})
+   }
   }
-  // Keep the main movements first. Prioritize the requested focus among accessories.
-  const lead=used.splice(0,3)
-  used.sort((a,b)=>(db[b].main===p.focus)-(db[a].main===p.focus)||p.fav.includes(b)-p.fav.includes(a))
-  used.unshift(...lead)
-  let xs=used.map(id=>prescribe(id,c,p))
-  if(c.kind==='ประคอง'||p.goal==='รักษาระดับ')xs=xs.slice(0,3)
+  const pullSlot=len===2?(i?'lat':'cr'):null
+  const pullId=used.find(id=>source.get(id).a===pullSlot)
+  const canFit=id=>minutes([{...prescribe(id,c,p),n:1,top:false}],p)<=c.cap
+  if(!used.some(canFit)){
+   const id=['sq','gs','lp','air','ss','sr','trap','push','dr','row','lat','ce','ez','abs','hingeBW'].find(k=>allowed(k,p)&&canFit(k))
+   if(id){used.splice(0,used.length,id);miss.push('เลือก '+db[id].name+' เสริมให้วันนี้ • ไม่ครบตามเป้าหมายเดิม')}
+  }
+  // Keep first compound, then protected pull and other compounds before accessories.
+  const main=used.find(id=>db[id].stress>1||id==='hingeBW')
+  const rank=id=>!canFit(id)?6:id===main?0:id===pullId?1:db[id].stress>1||id==='hingeBW'?2:p.fav.includes(id)?4:5
+  used.sort((a,b)=>rank(a)-rank(b))
+  let xs=used.map((id,j)=>({...prescribe(id,c,p),slot:i+'-'+j,priority:j<3?'essential':j===3?'secondary':'optional'}))
+  if(c.cap<=30)xs.forEach(x=>{x.n=1;x.top=false})
+  if(len===1)xs.forEach((x,j)=>{if(j>0||c.cap<45){x.n=1;x.top=false}})
+  const reduced=c.kind==='ประคอง'||p.goal==='รักษาระดับ'
+  if(reduced)xs=xs.slice(0,3)
   if(c.ease!=='ปกติ')xs=xs.slice(0,4)
+  if(c.mode==='P'&&xs[1]?.id===pullId&&xs[2]?.id==='bench'){
+   const ordered=[xs[0],xs[2],xs[1]]
+   if(minutes(ordered.map(x=>({...x,n:1,top:false})),p)<=c.cap)xs.splice(0,3,...ordered)
+  }
+  const original=new Map(xs.map(x=>[x.id,x.n]))
+  const pair=pullId&&main&&main!==pullId?xs.filter(x=>[main,pullId].includes(x.id)).map(x=>({...x,n:1,top:false})):[]
   fit(xs,c.cap,p)
+  if(xs.some(x=>x.id==='ss'||x.id==='trap'))miss.push('ตรวจชนิดบาร์พิเศษให้ตรงกับชื่อท่าก่อนฝึก')
+  if(xs.some(x=>x.id==='invRow'||x.id==='pull'))miss.push('ตรวจบาร์ก่อนฝึก • Inverted Row ต้องมีบาร์แนวนอนที่มั่นคง และ Pull-up ต้องมีบาร์ดึงข้อ หากไม่มีให้เลือกงดท่านั้น')
+  if(pullSlot&&!xs.some(x=>x.id===pullId)){
+   const label=i?'Pulldown':'Row'
+   miss.push('ยังขาด '+label+(pair.length===2?' • ท่าหลักและท่าดึงอย่างละ 1 เซตใช้ประมาณ '+minutes(pair,p)+' นาที':' • ตรวจอุปกรณ์และท่าที่งด'))
+  }
+  if(pullId&&xs.some(x=>x.id===pullId)&&['pull','ap'].includes(pullId))miss.push('ฝึกดึงแนวตั้งแทน • ยังไม่ได้ฝึก Pulldown โดยตรง')
+  if(c.mode==='P'&&line.split(' ').some(k=>big.includes(k)&&!xs.some(x=>x.id===k)))miss.push('แผนดัดแปลง • ฝึกท่าหลัก Powerbuilding ได้ไม่ครบตามวันนี้')
+  if(!xs.length)miss.push('จัดวันนี้ไม่ได้ภายใต้เวลาและอุปกรณ์ที่เลือก โปรดเพิ่มเวลาหรือเปลี่ยนแผน')
+
+  for(const [id,{a,reason}] of source){
+   const x=xs.find(t=>t.id===id)
+   const cap='เพื่อให้รวมวอร์มอัปและพักแล้วไม่เกิน '+c.cap+' นาที'
+   if(!x){
+    const why=original.has(id)?cap:reduced?(c.kind==='ประคอง'?'แผนประคอง':'เป้าหมายรักษาระดับ')+' เลือกไว้ 3 ท่า':'แผน'+c.ease+' เลือกไม่เกิน 4 ท่า'
+    miss.push('เว้น '+db[a].name+' — '+(id===a?why:reason+' • เว้นท่าแทน '+db[id].name+' '+why))
+    continue
+   }
+   if(id!==a)miss.push('เปลี่ยน '+db[a].name+' → '+db[id].name+' — '+reason)
+   if(original.get(id)>x.n)miss.push('ลด '+db[id].name+' จาก '+original.get(id)+' เหลือ '+x.n+' เซต — '+cap)
+  }
+  const balanced=[ [0,2,6],[1,12],[7,8,9] ].every(area=>xs.some(x=>area.includes(db[x.id].main)))
+  if(len<=3&&!balanced)miss.push('วันนี้ฝึกไม่ครบทั้งดัน ดึง และขา • ตรวจท่าที่เว้นก่อนใช้แผน')
+  return {reasonVersion:1,name:xs.length<2?'ชุด '+('ABCDE'[i])+' • '+(db[xs[0]?.id]?.name??'จัดไม่ได้'):len<=3&&!balanced?'ชุดย่อ '+('ABC'[i]):len===1&&c.mode==='P'?'Full Body '+('ABC'[i])+' • '+(db[xs[0]?.id]?.name??'—'):names[i],xs,miss}
+ })}
+ prioritize(plan,p)
+ for(const {xs} of plan.days){
   if(c.cap===60&&c.extraRest){
    for(let x of xs.filter(x=>x.n>1&&db[x.id].stress>1)){
     const old=x.rest
@@ -98,23 +235,23 @@ function generate(c,p){
     if(minutes(xs,p)>60)x.rest=old
    }
   }
-  return {name:names[i],xs,miss}
- })}
+ }
+ return plan
 }
 function target(x,j){return {lo:x.lo+(x.top&&j>0?2:0),hi:x.hi+(x.top&&j>0?2:0),rpe:x.rpe-(x.top&&j>0?.5:0)}}
 function blank(x,warm=false,j=0){return {warm,kg:'',reps:'',rpe:'',rir:'',done:false,rest:0,...{aim:target(x,j)}}}
 function live(x){if(!directLoad(x.id))x={...x,top:false};return {...clone(x),goalSets:x.n,skip:false,note:'',sets:Array.from({length:x.w+x.n},(_,j)=>blank(x,j<x.w,Math.max(0,j-x.w)))}}
-const working=x=>x.sets.filter(s=>s.done&&!s.warm)
+const working=x=>x.sets.filter(s=>s.done&&!s.warm&&(!s.outcome||s.outcome==='completed'))
 const recorded=logs=>logs.flatMap(l=>l.xs.flatMap(x=>working(x).map(s=>({...s,id:x.id,time:l.time}))))
 function coverage(rows,p){
  return muscles.map((name,i)=>{
-  const direct=id=>db[id].main===i||(i===9&&['rdl','drl','stiff'].includes(id))
-  let a=rows.filter(r=>direct(r.id)),b=rows.filter(r=>!direct(r.id)&&db[r.id].other.includes(i))
-  return {name,d:a.length,weighted:a.length+b.length*.5,ind:b.length,hard:a.filter(r=>r.rpe!==''&&r.rpe>=p.hard).length,freq:new Set(a.map(r=>r.time)).size}
+  const direct=id=>i===13?db[id]?.main===13:directFor(id,i)
+  let a=rows.filter(r=>direct(r.id)),b=rows.filter(r=>i<13&&!direct(r.id)&&db[r.id]?.other.includes(i))
+  return {name,d:a.length,weighted:a.length+b.length*(p.factor??.5),ind:b.length,hard:a.filter(r=>effortKnown(r)&&r.rpe>=p.hard).length,freq:new Set(a.map(r=>r.time>1000000?dayKey(r.time):r.time)).size}
  })
 }
 function planned(days){return days.flatMap((d,i)=>d.xs.flatMap(x=>Array.from({length:x.n},()=>({id:x.id,time:i}))))}
-const epley=s=>directLoad(s.id)&&s.kg>0&&s.reps<=10?(s.reps===1?s.kg:s.kg*(1+s.reps/30)):0
+const epley=s=>(!s.id||directLoad(s.id))&&s.left==null&&s.implements!==2?(estimate('Epley',s.kg,s.reps)||0):0
 function prior(logs,id,limit=Infinity){
  const found=[]
  for(let i=logs.length-1;i>=0&&found.length<limit;i--){
@@ -144,22 +281,7 @@ function upcoming(plan,start=0,n=plan.c.days){
 }
 function joint(l){return Math.max(l?.peakPain||0,l?.pre?.[2]||0,l?.post?.[2]||0)}
 function unresolved(logs,p){
- return logs.findLast(l=>joint(l)>=p.high&&(!l.review||l.review.score!==1||l.review.peak<joint(l)))
-}
-function recovery(logs,p){
- if(unresolved(logs,p))return [4,'มีบันทึกปวดข้อรุนแรงที่ยังไม่ได้ประเมินซ้ำ หยุดท่าที่เกี่ยวข้องและปรึกษาผู้เชี่ยวชาญก่อนกลับไปฝึกท่านั้น']
- const win=logs.slice(-p.window)
- const rs=win.map(l=>fields.map((_,i)=>i===2?joint(l):l.post[i]||l.pre[i]||0))
- const flags=rs.map(r=>r.filter((v,i)=>v&&(i===8?v>=p.high*2:[0,1,2,5].includes(i)?v>=p.high:v<=p.low)).length)
- const enough=r=>r[2]>0&&r.slice(0,8).filter(Boolean).length>=p.minimum
- if(win.length===p.window&&rs.every(r=>r[5]>=p.high)&&flags.every(v=>v>=p.mild))return [4,'แรงตกต่อเนื่องร่วมกับสัญญาณอื่น ควรพักและหาสาเหตุร่วมกับผู้เชี่ยวชาญหากยังไม่ดีขึ้น']
- const lastComplete=rs.findLastIndex(enough)
- const recent=flags.slice(0,Math.max(lastComplete+1,0)).slice(-p.streak)
- if((recent.length===p.streak&&recent.every(v=>v>=p.accum))||(flags.length>=p.streak&&flags.slice(-p.streak).every(v=>v>=p.accum)))return [3,'มีสัญญาณสะสมหลายด้าน เพิ่มวันพักหรือลดภาระ และบันทึกความพร้อมให้ครบก่อนเพิ่มโหลด']
- if(flags.at(-1)>=p.mild||rs.at(-1)?.[2]>1)return [2,'ตรวจอาการเจ็บและความล้า ชะลอการเพิ่มภาระ งดท่าที่เจ็บ และประเมินซ้ำ']
- if(win.length<p.window||!rs.every(enough))return [0,'บันทึกอย่างน้อย '+p.minimum+' ด้าน รวมปวดข้อ ให้ครบ '+p.window+' ครั้งล่าสุด ระหว่างนี้ยังไม่เสนอเพิ่มภาระ']
- if(win.at(-1).time&&Date.now()-win.at(-1).time>=p.daysOff*86400000)return [0,'การประเมินเดิมนานเกินไป บันทึกความพร้อมใหม่ก่อนเพิ่มภาระ']
- return [1,'ไม่พบสัญญาณหลายด้านร่วมกันจากข้อมูลล่าสุด ตรวจความพร้อมอีกครั้งก่อนฝึก']
+ return logs.findLast(l=>joint(l)>1&&(!l.review||l.review.score!==1||l.review.peak<joint(l)))
 }
 function increment(id,p){
  let iso=db[id].stress===1
@@ -172,42 +294,3 @@ function backoff(load,id,p){
  let diff=Math.max(1,Math.round(load*p.drop/100/step))*step
  return diff>=load||diff/load*100>p.drop+5?null:+(load-diff).toFixed(3)
 }
-function patternTrend(x,hist,p){
- if(!directLoad(x.id)||hist.length<p.window)return ''
- let recent=hist.slice(-p.window)
- if(recent.some((h,i)=>h.top!==x.top||h.lo!==x.lo||h.hi!==x.hi||h.skip||working(h).length!==h.n||h.n!==x.n||working(h).some(s=>s.rpe==='')||(i&&h.time-recent[i-1].time>=p.daysOff*86400000)))return ''
- let best=recent.map(h=>working(h).reduce((a,b)=>epley(b)>epley(a)?b:a))
- if(best.some(s=>!epley(s)))return ''
- let vs=best.map(epley),delta=(vs.at(-1)/vs[0]-1)*100
- if(delta < -p.band&&vs.every((v,i)=>!i||v<=vs[i-1]))return 'down'
- if((Math.max(...vs)/Math.min(...vs)-1)*100<=p.band&&best.at(-1).rpe>=best[0].rpe&&best.at(-1).reps<=best[0].reps&&best.at(-1).kg<=best[0].kg)return 'flat'
- return ''
-}
-function advice(x,logs,p,c){
- const hist=prior(logs,x.id,p.window),last=hist.at(-1),[status,reason]=recovery(logs,p)
- if(status>=2)return [reason]
- if(!allowed(x.id,p))return ['ท่านี้ติดข้อจำกัด กรุณาเปลี่ยนท่าหรืองดฝึก']
- if(last&&Date.now()-last.time>=p.daysOff*86400000)return ['เว้นท่านี้นาน ลองแผนกลับมาฝึกและประเมินน้ำหนักใหม่']
- if(c.ease!=='ปกติ')return ['ช่วงลดภาระ ประเมินน้ำหนักใหม่ตาม RPE ที่ลดลง']
- if(!last)return ['ยังไม่มีประวัติ เลือกน้ำหนักที่คุมท่าได้ตาม RPE']
- let sets=working(last)
- if(last.skip||sets.length!==x.n||sets.length!==last.n||sets.some(s=>s.rpe==='')||last.top!==x.top||last.lo!==x.lo||last.hi!==x.hi)return ['เซตหรือ RPE ยังไม่ครบ หรือเปลี่ยนรูปแบบฝึก ประเมินซ้ำก่อนเพิ่ม']
- if(sets.some((s,j)=>s.reps<target(x,j).lo||s.rpe>target(x,j).rpe))return ['ต่ำกว่าช่วงครั้งหรือหนักเกินเป้า ตรวจเทคนิค ความล้า คงหรือลดน้ำหนัก']
- if(status!==1)return [reason]
- if(p.goal==='รักษาระดับ'||c.kind==='ประคอง')return ['เน้นรักษาระดับ คงโหลดและจำนวนครั้งที่คุมท่าได้']
- const trend=patternTrend(x,hist,p)
- if(trend==='down')return ['แรงประมาณลดลงต่อเนื่อง ตรวจเทคนิค การพักและการนอนก่อนเพิ่มโหลด']
- let load=sets[0].kg
- if(!load||db[x.id].eq===4||x.id==='ap')return ['ติดตามจำนวนครั้งและ RPE แยกตามท่า น้ำหนักตัวหรือแรงช่วยไม่ใช้กฎเพิ่มกิโลกรัมทั่วไป']
- if(x.top?sets.slice(1).some(s=>s.kg<=0||s.kg>=load):sets.some(s=>s.kg!==load))return ['ตรวจน้ำหนัก เซตตรงใช้โหลดคงที่ เซต Back-off ต้องเบากว่าเซตแรก']
- if(sets.every((s,j)=>s.reps>=target(x,j).hi||c.mode==='P'&&big.includes(x.id)&&s.rpe<=target(x,j).rpe-1)){
-  let {step,limit}=increment(x.id,p),kg=+(load+step).toFixed(3),pct=step/load*100
-  if(pct>limit+1e-8||kg>1500)return ['ขั้นถัดไป +'+step+' กก. ('+ +pct.toFixed(1)+'%) เกินเพดาน '+limit+'% คงน้ำหนัก ฝึกให้คุมท่าได้ หรือเลือกขั้นที่เล็กลงหากมีอุปกรณ์']
-  const back=x.top?backoff(kg,x.id,p):null
-  if(x.top&&!back)return ['ขั้นน้ำหนักไม่เหมาะกับเซตลดโหลด ปรับขั้นน้ำหนักตามอุปกรณ์ก่อน']
-  return [(x.top?'เซตหลักและเซตลดโหลดผ่านเกณฑ์':c.mode==='P'?'ทำได้ถึงขอบบนหรือมีแรงเหลือตามเป้า':'ครบขอบบนทุกเซตใน RPE เป้า')+' ลอง '+kg+' กก. (+'+ +pct.toFixed(2)+'%)'+(x.top?' แล้วลดเหลือประมาณ '+back+' กก.':'') ,kg]
- }
- if(trend==='flat'&&x.n<15)return ['แรงประมาณแกว่งไม่เกิน '+p.band+'% ใน '+p.window+' ครั้งที่เทียบกันได้ ตรวจเทคนิคและการเพิ่มครั้งก่อนพิจารณาเพิ่ม 1 เซต',null,1]
- return ['คงน้ำหนักและเพิ่มครั้งในช่วงเป้าหมายเมื่อพร้อม']
-}
-

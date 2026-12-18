@@ -105,3 +105,29 @@ small+.move{margin-top:12px}
 .rmLine{display:grid;grid-template-columns:3em 1fr 6.6em;align-items:center;gap:8px;min-height:39px;font-variant-numeric:tabular-nums}
 .rmLine b{text-align:right}.rmLine .bar{margin:0;background:var(--lilac)}
 .rm .link{min-height:44px}
+.quick{display:flex;flex-wrap:wrap;gap:.5rem;margin:0 0 1rem;align-items:center}
+.quick button{flex:1 1 auto;justify-content:center;min-height:44px}
+#view>article{margin-block:1rem}
+button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8872ef;outline-offset:3px}
+#view,article,dialog,details,label{min-width:0;overflow-wrap:anywhere}
+.planReasons{border-inline-start:3px solid #9277ef;padding:.4rem .85rem;margin-block:.75rem}
+.planReasons summary{font-weight:600;cursor:pointer}
+.planReasons ul,.warn ul{padding-inline-start:1.15rem;line-height:1.65;margin:.4rem 0}
+.planReasons li+li,.warn li+li{margin-top:.5rem}
+.equipmentChecks{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:6px}
+.equipmentChecks .check{display:flex;align-items:center;gap:7px;min-height:44px;cursor:pointer}
+.equipmentChecks input{flex:none;width:20px;height:20px;accent-color:var(--accent)}
+.logFilters,.shortcuts,.weeks{border:1px solid var(--line);background:var(--paper);border-radius:16px;padding:16px;margin-block:10px}
+.logFilters{margin:0}
+.logFilters .form{grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr))}
+.logFilters input{min-width:0;width:100%}
+.weeks h3{margin:0}
+.weeks button{display:grid;grid-template-columns:4.5em 1fr auto;width:100%;align-items:center;gap:10px;min-height:44px;margin-top:5px;padding:6px 8px;background:transparent;color:var(--ink);font-size:.88rem;text-align:left}
+.weeks button[aria-current],.shortcuts{background:var(--lilac)}
+.meter{border-radius:9px;height:9px;background:var(--line);overflow:hidden}
+.meter i{display:block;border-radius:inherit;background:var(--accent);height:100%}
+.daySummary{margin:8px 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+@media(max-width:520px){.weeks,.shortcuts,.logFilters{padding:12px}.weeks button{gap:6px;padding-inline:4px}.shortcuts button{flex:1 1 110px;font-size:.87rem}.logFilters input{font-size:16px}}
+#intervals[hidden],#capNote[hidden]{display:none!important}
+@media(max-width:520px){.logFilters .form{grid-template-columns:1fr}}

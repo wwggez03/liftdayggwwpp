@@ -1,3 +1,9 @@
+# Liftday 3.4.0 • Equipment registry (เดิมพร้อม contextual confirmation)
+
+เริ่มฝึกต้องยืนยันว่ามีอุปกรณ์ย่อยและติดตั้งอย่างปลอดภัย ระบบยังไม่อนุมานความพร้อมจากหมวดหลัก หากไม่พร้อมให้ยกเลิกแล้วเลือกงด/ทดแทน
+
+Cable Standing Hip Extension: เคเบิล + Ankle Strap; ท่าข้างเดียว นับเวลาทั้งสองข้าง; taxonomy เน้นก้นเป็น heuristic.
+
 # เพิ่มเติม 3.3.0
 
 Bodyweight Hip Hinge, Bodyweight Split Squat, Knee Push-up และ Inverted Row อยู่หมวดน้ำหนักตัว Inverted Row ต้องมีบาร์ที่มั่นคงรองรับน้ำหนักตัวได้ ตรวจอุปกรณ์จริงก่อนฝึก

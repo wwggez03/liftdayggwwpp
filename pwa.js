@@ -7,7 +7,7 @@
  const arrow='<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>'
  let promptEvent,installed=false,installing=false,accepted=false,sequence=0
  let checkLimit,status='checking',count=0,total=0
- const labels={checking:'กำลังตรวจไฟล์',ready:'พร้อมออฟไลน์',incomplete:'ไฟล์ยังไม่ครบ',failed:'ยังไม่พร้อมออฟไลน์',unavailable:'ต้องเปิดผ่าน HTTPS'}
+ const labels={reopen:'เปิดแอปใหม่อีกครั้ง',checking:'กำลังตรวจไฟล์',ready:'พร้อมออฟไลน์',incomplete:'ไฟล์ยังไม่ครบ',failed:'ยังไม่พร้อมออฟไลน์',unavailable:'ต้องเปิดผ่าน HTTPS'}
  const asApp=()=>installed||standalone()
  const title=()=>asApp()?'โหมดออฟไลน์':'ติดตั้ง Liftday'
  function tile(place){
@@ -24,7 +24,7 @@
   const msg=panel.querySelector('#pwaNote')
   msg.textContent=ready?'เก็บไฟล์ครบ '+count+' รายการแล้ว เปิดจากไอคอนได้แม้ไม่มีเน็ต':
     checking?(total?'เตรียมแล้ว '+count+' จาก '+total+' รายการ':'รอสักครู่ระหว่างตรวจไฟล์ที่เก็บไว้ในเครื่อง'):
-    status==='unavailable'?'เปิดลิงก์เว็บใน Chrome แบบปกติผ่าน HTTPS เพื่อเตรียมใช้งานออฟไลน์':
+    status==='reopen'?'บันทึกงานแล้วปิดทุกแท็บ Liftday จากนั้นเปิดใหม่เพื่อตรวจความพร้อม':status==='unavailable'?'เปิดลิงก์เว็บใน Chrome แบบปกติผ่าน HTTPS เพื่อเตรียมใช้งานออฟไลน์':
     status==='incomplete'?'เก็บแล้ว '+count+' จาก '+total+' รายการ เชื่อมต่ออินเทอร์เน็ตแล้วลองดาวน์โหลดอีกครั้ง':
     'ตรวจการเชื่อมต่อและพื้นที่ว่าง แล้วลองอีกครั้งใน Chrome แบบปกติ'
   const repair=panel.querySelector('#pwaRepair')
@@ -38,7 +38,7 @@
  }
  function open(){
   modal('ติดตั้งและใช้ออฟไลน์',`<div id="pwaPanel">
-   <div class="pwa-app"><img src="icon192.png?v=260" width="54" height="54" alt=""><div><strong>Liftday</strong><small>เวอร์ชัน 2.6.0</small></div><span id="pwaNetwork"></span></div>
+   <div class="pwa-app"><img src="icon192.png?v=350" width="54" height="54" alt=""><div><strong>Liftday</strong><small>เวอร์ชัน 3.5.0 preview</small></div><span id="pwaNetwork"></span></div>
    <section class="pwa-box" role="status"><strong data-pwa="checking">กำลังตรวจไฟล์</strong><p id="pwaNote"></p><button id="pwaRepair" type="button" onclick="LiftPwa.retry()" hidden></button></section>
    <p role="status" id="pwaResult"></p>
    <button id="pwaInstall" type="button" class="primary" onclick="LiftPwa.install()" hidden>${phoneIcon} ติดตั้งแอป</button>
@@ -77,7 +77,7 @@
    if(sequence!==current)return
    if(reply.version!==version||reply.failed||!reply.total)throw Error('Version not ready')
    count=reply.count;total=reply.total
-   change(reply.ready&&count===total?'ready':'incomplete')
+   change(window.storageOK&&reply.ready&&count===total?'ready':'incomplete')
   }catch{if(sequence===current)change('failed')}
  }
  function progress(saved,all){
@@ -92,12 +92,13 @@
    await liftCache.installShell(repair,progress)
    if(current!==sequence)return
    if(sw.controller)audit()
-   const reg=await sw.register('./sw.js?v=260',{scope:'./',updateViaCache:'none'})
+   const reg=await sw.register('./sw.js?v=350',{scope:'./',updateViaCache:'none'})
    if(reg.installing)reg.installing.addEventListener('statechange',e=>{
+    if(['activated','installed'].includes(e.target.state)&&!sw.controller)change('reopen')
     if(e.target.state==='redundant'&&status!=='ready')change('failed')
    })
    if(current===sequence&&reg.active&&sw.controller)audit()
-   else if(current===sequence&&!reg.installing&&!sw.controller)change('failed')
+   else if(current===sequence&&!reg.installing&&!sw.controller)change('reopen')
   }catch{
    if(current===sequence)change(count&&count<total?'incomplete':'failed')
   }

@@ -3,11 +3,11 @@
 // This file also runs as a deferred page script. The window downloads the
 // bundle before worker registration, so the two paths share one file list.
 const liftCache=(()=>{
-const version='260'
+const version='350'
 const root=new URL('./',self.location.href).href
 const prefix=new URL(root).pathname==='/'?'liftday-app-v':'liftday-scope-'+encodeURIComponent(root)+'-v'
 const name=prefix+version
-const assets=new Set(['app.js','engine.js','pwa.js','sw.js','ui.css','phone.css','icon.svg',
+const assets=new Set(['domain.js','features.js','app.js','engine.js','pwa.js','sw.js','ui.css','phone.css','icon.svg',
  'icon192.png','icon512.png','maskable512.png','lift.webp','manifest.webmanifest']
  .map(path=>root+path+'?v='+version))
 const shell=[root,...assets]
@@ -35,9 +35,9 @@ async function installShell(repair=false,progress=()=>{}){
 }
 const api={version,assets,name,installShell}
 if(typeof document!=='undefined')return api
-self.addEventListener('install',e=>e.waitUntil(installShell().then(()=>self.skipWaiting())))
+self.addEventListener('install',e=>e.waitUntil(installShell()))
 async function activate(){
- await self.clients.claim()
+
  const keys=await caches.keys()
  await Promise.all(keys.filter(k=>k.startsWith(prefix)&&/^\d+$/.test(k.slice(prefix.length))&&k!==name).map(k=>caches.delete(k)))
 }
@@ -59,18 +59,14 @@ self.addEventListener('message',e=>{
 })
 async function serve(req,home){
  const cached=()=>caches.match(home?root:req.url,{cacheName:name}).catch(()=>null)
- // The online response always wins on navigation, including 401 and 403.
- // A genuine network failure can reopen the saved, versioned shell.
  if(home){
-  if(self.navigator?.onLine===false){
-   const hit=await cached()
-   if(hit)return hit
-  }
-  try{return await fetch(req)}catch(error){
-   const hit=await cached()
-   if(!hit)throw error
-   return hit
-  }
+  const hit=await cached()
+  try{
+   const fresh=await fetch(req)
+   if(!fresh.ok||fresh.redirected)return fresh
+   if(hit&&!(await fresh.clone().text()).includes('name="liftday-release" content="'+version+'"'))return hit
+   return fresh
+  }catch(error){if(hit)return hit;throw error}
  }
  return (await cached())||fetch(req)
 }

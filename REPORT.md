@@ -1,71 +1,23 @@
-# 3.3.0 Preview • 16 ธันวาคม 2569
+# Liftday 3.5.0 Preview — Academic Integrity Update
+อัปเดต 18 ธันวาคม 2569 จาก ZIP 3.4.0 ที่ตรวจ checksum แล้ว โดยไม่เปลี่ยน SPEC.md; AUDIT.md คือรายงานตรวจสอบฉบับต้นทาง เก็บ source และ ZIP รุ่นก่อนใน backup/. คงโครงสร้าง offline-first PWA, schema v2, localStorage, editor, timer, ข้อจำกัดอุปกรณ์/เวลา, การนับเซต, ประวัติ และสูตร 1RM.
 
-npm test รันการทดสอบรวม ตาราง 63 ชุดอุปกรณ์ × 2 โหมด × 5 จำนวนวัน × 5 เวลา การย้ายข้อมูลและการจำลองออฟไลน์ ผลจริงใน REGRESSION.txt ใช้ค่าตั้งต้นและแผนประคองเมื่อเวลาต่ำกว่า 45 นาที ไม่พบวันว่างใน 3,150 กรณี ตรวจ Row และ Pulldown เมื่อมีเคเบิล 2 วัน 20–60 นาที ผ่าน 256/256 กรณี การมีท่าในแต่ละวันไม่ยืนยันความสมดุลหรือความพร้อมของอุปกรณ์ย่อย การงดท่าทั้งหมดต้องปฏิเสธแผน
-
-ยังไม่ได้ทดสอบหน้าจอและ Android จริงในรุ่นนี้ ผลเบราว์เซอร์ด้านล่างเป็นของรุ่นเก่า
-
-# 3.2.0 Preview
-
-ดู REGRESSION.txt สำหรับผล Node รวมการทดสอบเก็บข้อมูลไม่สำเร็จ การเปรียบเทียบแผน การนับเวลาและวัน การย้ายข้อมูลจาก 2.6 และการจำลองออฟไลน์ ผลประสิทธิภาพเป็นของเครื่องทดสอบ
-
-เบราว์เซอร์ทดสอบผ่านชุดแยกข้อมูลที่ความกว้าง 320 พิกเซล 11 หน้า สองธีม ทดสอบตัวเลือกอุปกรณ์ ทางลัด สลับหน้าเปรียบเทียบ บันทึกเซต กู้คืนตัวจับเวลา จบฝึก ค้นและล้างตัวกรอง แสดงกราฟ ฟอร์มคาร์ดิโอ ส่งข้อมูลผ่านตัวอ่านไฟล์สำรอง และคำนวณ 1RM
-
-ขอบเขตการตรวจ • หน้าแรกของเซิร์ฟเวอร์จำลองแสดงแอปอื่นเมื่อเปิดนอกชุดทดสอบ ตรวจไฟล์ที่ใช้ปล่อยรุ่นเทียบกับโฟลเดอร์เว็บของ Liftday โดยตรง ไม่ได้เข้าสู่บัญชีเว็บส่วนตัว ไม่ได้ทดสอบติดตั้งบน Android จริง
-
-# 3.1.4 Preview
-
-คืนตัวเลือก 6 หมวดตาม 2.6.0 ข้อมูล gear รายชิ้นในไฟล์เก่าไม่มีผลต่อการกรอง ทดสอบด้วย Node ตาม REGRESSION.txt ยังไม่ได้ทดสอบบน Android จริง รายงานด้านล่างเป็นประวัติของรุ่นก่อน
-
-# 3.1.2 Preview
-
-ตรวจรายการอุปกรณ์และการกรอง 57 ท่า 92 ชุดใน domain.js รวมถึงการแสดงชื่อใน app.js และ features.js เปลี่ยนรุ่น cache เป็น 312 เก็บ schema เดิม ดูผลใน REGRESSION.txt ผลการวัดเดิมใน RESULTS.txt เป็นของ 3.1.0 ไม่ได้ทดสอบรุ่นนี้บนมือถือจริง
-
-# 3.1.1 Preview
-
-เพิ่มการแจ้งเหตุผลรายท่าใน app.js, engine.js และ domain.js เปลี่ยนชื่ออุปกรณ์และคำค้นให้ตรงกันใน features.js และ app.js อัปเดต PWA cache เป็น 311 โดยไม่เปลี่ยน storage schema ดูผลทดสอบใหม่ใน REGRESSION.txt รายงานและผลวัดประสิทธิภาพด้านล่างเป็นข้อมูลรุ่น 3.1.0 ยังไม่ได้ทดสอบการอัปเดตบนโทรศัพท์จริง
-
-# รายงานตรวจรับ Liftday 3.1.0 Preview • 15 ธันวาคม 2569
-
-**สถานะ Development Preview** ผ่านบางกรณีในแต่ละหมวด ยังไม่ผ่านเกณฑ์ production ตาม SPEC.md การระบุ PASS ใช้กับรายการที่ระบุเท่านั้น ส่วนใดที่ไม่ได้ทดสอบในแต่ละกลุ่มให้ถือเป็น NOT TESTED ดู stdout ใน BASELINE.txt, RESULTS.txt, REGRESSION.txt
-
-## รายการเปลี่ยนแปลงและการทดสอบ
-
-| รหัส / ฟังก์ชัน | 2.6.0 ที่ตรวจพบ | สิ่งที่แก้ / ไฟล์ | ผลและข้อจำกัด |
-|---|---|---|---|
-| AUD-01 | Static JS 56 ท่า มี custom program, ประวัติ และ Epley ไม่มี C25K หรือ scripts ใน ZIP | คง stack และต้นฉบับไว้ เพิ่ม package lock ไม่มี dependency | PASS checksum และ baseline 360 กรณีจากชุดทดสอบเดิมที่ปรับ path ไม่มี typecheck/lint เดิม |
-| TRAIN-01–04, TIME-01–04 | 2 โหมด มี 45/60 และอุปกรณ์เริ่มต้นทุกกลุ่ม | engine.js, domain.js เพิ่มการตรวจอุปกรณ์เฉพาะ สำรองเวลาและลำดับหลัก | PASS 300 กรณีจาก 2 ชุดอุปกรณ์ × 2 โหมด × 5 จำนวนวัน × 5 เวลา × 3 ระดับ รวม 20 แผนหลัก ตรวจไม่ว่างและไม่เกินเวลาประมาณ ตรวจ row/lat สำหรับสองวันเมื่ออุปกรณ์ครบ ตรวจตัวอย่าง 870 วินาที ไม่มีการวัดเวลาเซตจริงหรือปรับค่ามัธยฐานอัตโนมัติ |
-| FLEX-01–02, SWITCH-01–03 | ลำดับหมุนและรอจบรอบ | app.js, features.js มีประเมินหลังหยุด สลับหลังจบเซสชัน และงบวัน | PASS กรณี 3 วันจากเป้าใหม่ 2 วันเหลือ 0 ในฟังก์ชันคำนวณ ยังไม่ได้ตรวจสลับข้ามสัปดาห์ครบ หรือระบบจัดตารางวันที่เหมาะสมอัตโนมัติ |
-| VAR-01–05, EDIT-01–03 | เทียบกล้ามเนื้อกว้าง แก้แผนทันที | domain.js มีทะเบียนคู่ท่าและตรวจรูปแบบ app.js แยกร่างจากแผน | PASS คู่ต้องห้ามที่ทดสอบและ undo ท่ากำหนดเองจำกัดบาร์เบล ข้อมูลมุมข้อและภูมิภาคกล้ามเนื้อยังไม่ครบ ท่าแทนต้องตรวจเอง |
-| LOG-01–05, RPE-01–02 | ช่องโหลดรวม RPE แปลง RIR และ journal | app.js, features.js เพิ่ม ID เซต ผลเซต แยกข้าง ป้องกันแตะซ้ำและการล็อกแท็บ | PASS double tap, RPE 8→2 และกู้เซตที่บันทึกบนชุดเบราว์เซอร์ ทดสอบ VL สำเร็จ บางส่วนและล้มเหลวใน Node ค่าต่ำกว่า RPE 6 ยังแสดงเลขตามการแปลงเดิม แยกข้างแก้ย้อนหลังจำกัด |
-| PROG-01–07, REC-01–08 | เกณฑ์เดิม 1–5 | domain.js เพิ่มการเช็กแยก ตรวจความล้า ความพร้อม อาการเจ็บ และผลเทียบ | PASS ตัวอย่าง 60→62.5 เงื่อนไขคงโหลด ข้อมูลไม่พอ สัญญาณร่วม และฉุกเฉิน ไม่ครบทุกขอบเขต ความต่างของเทคนิค/ROM และประวัติข้อเสนอที่ปฏิเสธหรือหมดอายุยังไม่ครบ ไม่ใช้เพื่อรับรองทางคลินิก |
-| ANALYTICS-01–03, CALC-01–06 | Epley และประวัติรายท่า | domain.js, features.js เพิ่มสูตร เปอร์เซ็นต์ PR เซตตรง/รองและการนับวัน | PASS 7 สูตรที่ 2/5/10 ครั้ง ขอบเขต อินพุตผิด ค่าปรับ RIR และตัวอย่าง 80% สถิติหลักยังใช้ Epley เฉพาะโหลดรวม ไม่มี lb และ PR ครบทุกระดับโหลด |
-| TIMER-01–03, CARDIO-01 | มี timer ไม่มีโปรแกรมวิ่งใน ZIP | app.js, features.js เพิ่มตัวจับเวลาพักกิจกรรม และบันทึกช่วงเดินวิ่ง | PASS หยุดพัก กู้คืนและบันทึกคาร์ดิโอในชุดจำลอง ยังไม่ทดสอบ sleep/kill หรือเปลี่ยนนาฬิกาจริง ไม่มีตัวฝึก C25K รายสัปดาห์อัตโนมัติ |
-| DATA-01–06, SEC-01–03 | localStorage schema 1 | แยก schema 2, ตรวจ ID และโครงสร้างก่อนเขียน, CSV และ CSP | PASS ทดสอบจำลอง quota, retry, JSON, duplicate, orphan, HTML, CSV และสร้าง fixture ด้วยโค้ด 2.6 จริงแล้วอ่านประวัติพร้อมเซตค้างและ timer พัก ไม่ใช่ข้อมูลผู้ใช้ ยังไม่ทดสอบ DB ข้ามแท็บจริงทั้งหมดหรือ Excel ไม่มีการตรวจความปลอดภัยอิสระ CSP ยังอนุญาต inline handler |
-| PWA-01–03 | manifest และ SW บังคับเปลี่ยนรุ่น | sw.js, pwa.js และ index.html ใช้ waiting lifecycle ตรวจความพร้อม | PASS Node จำลองติดตั้งล้มเหลวและสำเร็จ สลับออฟไลน์ใต้ /app/ ครบ 15 URL จำกัดการลบ cache ยังไม่ยืนยันบน Android/iOS จริง |
-| UX-01–02 | มี mobile และ desktop | ui.css, app.js เพิ่มปุ่มลัดและหน้าร่าง | PASS Chrome ทดสอบก่อนปรับ cache สถิติรอบสุดท้ายที่ 320 CSS px 11 หน้าทั้งสองธีม ไม่พบหน้าล้นแนวนอนในตัวตรวจ ชุดจำลองแยก storage ไม่เปิด SW ทดสอบ 200% และ screen reader ยังไม่ครบ |
-| PERF-01–02 | เทียบด้วยข้อมูลจำลองชุดเดียวกัน | tests/perf.cjs | PASS จบรอบจำลอง ดูตัวเลขด้านล่าง ไม่ได้วัด CWV ภาคสนาม |
-| EVID-01 | ข้อความอ้างอิงเดิม | app.js หน้าแหล่งข้อมูล และ EVIDENCE.md | ตรวจบางส่วนเท่านั้น หลักฐานเฉพาะกฎความปลอดภัยและต้นฉบับสมการยังไม่ครบ จึงไม่อนุมัติ production |
-
-## ข้อบกพร่องและวิธีทำซ้ำ
-
-| ปัญหา | ระดับ | วิธีพบ | สาเหตุ | การแก้ | ตรวจซ้ำ |
-|---|---|---|---|---|---|
-| แนะนำท่าบาร์แม้ไม่มีแร็ก | สูง | เลือกบาร์แต่ไม่มีแร็ก | เก็บแค่กลุ่มอุปกรณ์ | requiredGear | TRAIN |
-| ความถี่กล้ามเนื้อนับซ้ำ | กลาง | ฝึกสองครั้งวันเดียว | ใช้เวลาแทนวันที่ | dayKey Asia/Bangkok | budget และทบทวนโค้ด |
-| ปริมาณเมื่อยกแยกข้าง | สูง | ซ้าย 10 ขวา 8 ที่ 20 กก. | ช่องรวมไม่มี side | volume | LOG = 360 |
-| รุ่นเดิมอาจถูกแทนขณะฝึก | สูง | มี SW ใหม่ขณะเปิดแอป | skipWaiting/claim อัตโนมัติ | รอปิดแท็บ | ทดสอบ SW จำลองบางส่วน |
-| หน้าหลักเปิดไม่ได้ระหว่างพัฒนา | สูง | render หน้าหลัก | ชื่อตัวแปรประวัติผิด | ใช้ weekLogs | PASS 11 views |
-| หน้าสถิติช้าขึ้นเมื่อประวัติยาว | กลาง | 10,000 เซต | สะสม PR ทั้งประวัติ | cache ตาม logs และ edits | ยังช้ากว่าเดิม |
-
-## ตัวเลขเปรียบเทียบ
-
-Node 24.24.0 บน Linux ใช้ VM, DOM stub, Map แทน localStorage ไม่มี network หรือเวลา layout ข้อมูลจำลอง 1,000 เซสชัน × 10 เซต จำนวน 20 รอบเปิดสถิติ ประวัติและหน้าแรก และ 100 รอบจับเวลา/เขียน journal ค่าแต่ละครั้งอาจต่างกัน
-
-| ตัววัด | 2.6.0 | 3.1 Preview |
-|---|---:|---:|
-| JS gzip รวม (ไบต์) | 47,413 | 60,977 |
-| JSON จำลอง (อักขระ) | 1,326,137 | 2,740,806 |
-| เวลา 3 หน้าค่ากลาง (ms) | 8.49 | 28.38 |
-| journal p95 จำลอง (ms) | 0.127 | 0.252 |
-
-ข้อมูลใหม่ใช้พื้นที่เพิ่มจากรหัสและรายละเอียดเซต ผลนี้ไม่ยืนยันว่าเขียนลงอุปกรณ์จริงได้ 10,000 เซต โปรดสำรองเป็นระยะ การวัด RAM, battery, cold/warm start และการไม่มี memory leak ยังไม่ได้ทำ
+| ID | การแก้ไขและการทวนสอบ |
+|---|---|
+| SCI-01 P0 | medicalReview latch แยกจาก hold ทั่วไป, ไม่ auto-release, ต้องรายงานการประเมินจากบุคลากรทางการแพทย์และ latest readiness ครบ; เก็บเหตุการณ์เดิม, เริ่มเวทไม่ได้ระหว่าง gate, บันทึกที่ทำจริงได้, ย้าย legacy stop/unsafe/severe joint history, รวมและคืน backup ไม่ล้าง gate ปัจจุบันโดยเงียบ. |
+| SCI-02 P1 | ครบ 7 domains แยก missing/unknown; ประเมิน red flag ก่อนความครบ; no progression when insufficient. |
+| SCI-03 P1 | coverageNotice ทุกกลุ่ม, ไม่มีเซตตรง/ไม่มีทั้งหลักและรอง, 2 วัน/4 เซตคือเป้าจัดสรร, ไม่เพิ่มเซตรวมเพื่อฝืน quota. |
+| SCI-04 P1 | effortRaw + effortSource; ค่า derived แยก, RPE ≤6 → RIR 4+ ไม่แน่นอน, RIR ≥4 → ไม่แปลง RPE ละเอียด; รักษาข้อมูล legacy; CSV provenance; session RPE แยก. |
+| SCI-05 P1 | taxonomy v2 primary/co-primary/secondary, RDL ก้น+หลังขา, row/squat/deadlift/vertical pull/hip extension notes; ตัวทดแทนไม่เท่ากับ stimulus เดิม. |
+| SCI-06 P1 | สูตรเดิม v1 ผ่าน oracle 2,5,10 reps; แสดง unadjusted e1RM/RIR sensitivity/ผลทดสอบแยก, ไม่ใช้ clearance. |
+| SCI-07 P1 | C25K step identity/version + explicit selection, target sessions, rest gap, intensity/pace optional, session RPE, symptoms/next-day follow-up; legacy same label ไม่ qualify; ไม่เลื่อนอัตโนมัติ. |
+| SCI-08 P2 | comparePerformance แยก improved/declined/unchanged/inconclusive; ตรวจ exercise/context, sets/reps, load convention, rest, effort; product thresholds ไม่ใช่ diagnosis. |
+| SCI-09 P2 | editable warm-up + contextual guidance; use estimated duration; volume-load kg×reps, outcomes and convention preserved. |
+| SCI-10 P2 | registry in app updated with ACSM 2026, targeted references and evidence access limits; AUDIT/EVIDENCE for full mapping. |
+ 
+## QA
+- Static build 15 files; syntax, local assets, manifest/icons.
+- npm test ผ่าน integration 11 views/300 config combos, 7 formula oracle, migration/storage/CSV/quota/timer, equipment matrix 3,150, service-worker simulated install/interruption/offline, 260 focus configurations and independent oracle, 1,664 constrained + 130 flex checks. Constrained intentionally include 26 invalid/262 frequency shortfalls (exposed, not mandated to meet target). 
+- academic-contract.cjs targeted SCI-01–08 tests: 7 missing fields separately, medical gate, migration/reload/import/start, effort and comparison, taxonomy, C25K wrong ID/version, duplicate days, symptoms, intensity, follow-up and prerequisites.
+- RESULTS.txt synthetic 10,000 recorded working sets; node VM, not Android. Compare gzip JS sizes and simulated navigation. Navigation slower in this run; new coverage/safety checks add cost. Do not infer mobile latency.
+- No clinician validation, no device QA: Chromium launcher present but executable missing. Tests emulate JS/DOM/storage/SW, not real Android Chrome or accessibility/E2E. Readiness scales and frequency targets remain product heuristics; professional review is user's declaration. Source audit is targeted, not comprehensive systematic review or full retraction-screened appraisal. Changes do not imply medical advice or return-to-sport clearance.
+- Before installation on device, back up JSON; deploy www/ together under HTTPS and test install/update/offline in Android Chrome. If legacy emergency history exists, 3.5 may deliberately re-latch even after older self-reported Ready.
