@@ -289,3 +289,75 @@
  .move .symbol{display:none}.week b{width:27px;height:27px}
 }
 
+
+/* Keep important controls on the first screen; quiet details are tap targets. */
+@media(max-width:750px){
+ :root{--gutter:clamp(12px,3.5vw,18px)}
+ main{padding-top:calc(max(env(safe-area-inset-top),10px) + 2px)}
+ header{margin-bottom:10px}
+ header h1{font-size:1.33rem}
+ .card{padding:15px;border-radius:14px}
+ .stack,.grid{gap:10px}
+ nav button{border-radius:10px;font-size:.76rem}
+ .dashboard .todayCard{padding:17px}
+ .todayMeta{font-size:.84rem}.todayName{font-size:1.75rem}
+ .todayStats{margin:13px 0;gap:24px}
+ .todayCard>.primary{max-width:none;font-size:1rem;min-height:48px}
+ .todayUtilities{display:grid;grid-template-columns:1.3fr 1.1fr .7fr;gap:3px;margin-top:4px}
+ .todayUtilities button{font-size:.82rem;gap:4px;padding-inline:1px}
+ .todayUtilities .icon{width:17px;height:17px}
+ .dashboardGrid .move summary{padding:10px 0}
+ .dashboardGrid .move .symbol{width:34px;height:35px}
+ .dashboardGrid .move .exercise{gap:7px}
+ .focusNumbers>div{padding:9px 11px}
+ .focusNumbers b{font-size:1.36rem}
+ .quietDisclosure>summary{justify-content:space-between;font-size:.86rem}
+ .quietDisclosure>.disclosureBody{min-width:0}
+ .quietDisclosure .shortcuts{padding:0;border:none;background:transparent;margin:0}
+ .quietDisclosure .shortcuts .actions{margin-top:7px}
+ .previewPanel{margin-top:8px;padding-top:12px}
+ .compareSide{padding:10px}
+ .compareSide b{font-size:.86rem}
+ .previewDay>summary{font-size:.91rem;gap:5px}
+ .previewDay>summary small{font-size:.78rem;max-width:48%}
+ .previewActions .primary{flex:1 1 100%}
+ .previewActions button{flex:1 1 100%}
+ .previewActions button:not(.primary){border-color:transparent;color:var(--accent)}
+ .compactCoverage th,.compactCoverage td{font-size:.86rem;padding:8px 6px}
+ .progressStack .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .progressStack .stats div{padding:10px 11px;border-radius:9px;background:var(--bg)}
+ .progressStack .stats small{font-size:.78rem}
+ .progressStack .stats strong{font-size:1.12rem}
+ .settingsStack .foldCard{padding-block:4px}
+ .settingsStack .sectionFold>summary{min-height:48px}
+ .settingsStack .sectionFold h2{font-size:1rem}
+ .settingsStack .sectionFold[open]{padding-bottom:10px}
+ .gym .liveHead{padding:11px 14px}
+ .timeNote{margin-top:2px}
+ .gym .liftForm{padding-top:4px}
+ .gym .setTabs{padding:8px 0;gap:5px}
+ .gym .recordGrid{margin:6px 0;gap:6px 9px}
+ .gym .recordGrid input:not([type=checkbox]){min-height:47px}
+ .effortRow{gap:3px;flex-wrap:nowrap}
+ .effortRow small{flex:1 1 auto;font-size:.79rem}
+ .effortRow button{flex:none;font-size:.78rem;white-space:normal}
+ .previousSets>summary{min-height:39px;padding:5px 0}
+ .utilityDisclosure>.disclosureBody{padding-bottom:4px}
+ .utilityDisclosure .quick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
+ .gym .recordButtons{margin-top:8px}
+ .gym .moveNote{margin:4px 0}
+}
+@media(max-width:360px){
+ .todayUtilities button{font-size:.76rem}
+ .todayUtilities .icon{display:none}
+ .compareSide small{font-size:.78rem}
+ .focusMet,.focusPartial{font-size:.76rem}
+ .effortRow{flex-wrap:wrap}
+}
+@media(max-width:750px){
+ .readinessTable th,.readinessTable td{font-size:.8rem;padding:8px 3px}
+ .readinessTable th:first-child,.readinessTable td:first-child{min-width:75px}
+ .dashboard .recoveryRow{margin-bottom:4px}
+ .dashboard .recoveryRow .link{min-height:36px}
+ .todayCard .daySummary{margin:5px 0 10px}
+}

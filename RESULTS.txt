@@ -1,12 +1,17 @@
-/tmp/lift331baseline/www {
-  gzipJS: 68296,
-  jsonChars: 5672466,
-  navMedianMs: '24.55',
-  journalP95ms: '0.060'
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> liftday@3.5.1-preview.1 bench
+> node tests/perf.cjs ../upgrade350/www
+
+../upgrade350/www {
+  gzipJS: 79253,
+  jsonChars: 2741393,
+  navMedianMs: '5.46',
+  journalP95ms: '0.058'
 }
 www {
-  gzipJS: 71832,
-  jsonChars: 5672582,
-  navMedianMs: '25.83',
-  journalP95ms: '0.044'
+  gzipJS: 79344,
+  jsonChars: 2741393,
+  navMedianMs: '4.27',
+  journalP95ms: '0.053'
 }

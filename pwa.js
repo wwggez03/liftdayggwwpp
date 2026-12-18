@@ -38,7 +38,7 @@
  }
  function open(){
   modal('ติดตั้งและใช้ออฟไลน์',`<div id="pwaPanel">
-   <div class="pwa-app"><img src="icon192.png?v=340" width="54" height="54" alt=""><div><strong>Liftday</strong><small>เวอร์ชัน 3.4.0 preview</small></div><span id="pwaNetwork"></span></div>
+   <div class="pwa-app"><img src="icon192.png?v=351" width="54" height="54" alt=""><div><strong>Liftday</strong><small>เวอร์ชัน 3.5.1 preview</small></div><span id="pwaNetwork"></span></div>
    <section class="pwa-box" role="status"><strong data-pwa="checking">กำลังตรวจไฟล์</strong><p id="pwaNote"></p><button id="pwaRepair" type="button" onclick="LiftPwa.retry()" hidden></button></section>
    <p role="status" id="pwaResult"></p>
    <button id="pwaInstall" type="button" class="primary" onclick="LiftPwa.install()" hidden>${phoneIcon} ติดตั้งแอป</button>
@@ -92,7 +92,7 @@
    await liftCache.installShell(repair,progress)
    if(current!==sequence)return
    if(sw.controller)audit()
-   const reg=await sw.register('./sw.js?v=340',{scope:'./',updateViaCache:'none'})
+   const reg=await sw.register('./sw.js?v=351',{scope:'./',updateViaCache:'none'})
    if(reg.installing)reg.installing.addEventListener('statechange',e=>{
     if(['activated','installed'].includes(e.target.state)&&!sw.controller)change('reopen')
     if(e.target.state==='redundant'&&status!=='ready')change('failed')

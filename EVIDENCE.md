@@ -41,3 +41,13 @@
 - MP rule 2: default fTarget=min(2,intended weight sessions), D target one (single session) or four (multiple), no automatic increase of total sets, protect all post-fit baseline exercises: product design heuristics, **not** clinical or physiological cutoffs established by the cited studies.
 - Cable Standing Hip Extension: qualitative exercise taxonomy (registry addition), no claim of validated equivalence to RDL/Deadlift or rehabilitation suitability; pending independent anatomical/exercise review. Requires ankle attachment and contextual confirmation.
 - C25K step stores user's own prescription and readiness-gates increased steps; no externally authored C25K progression or new dosing/effectiveness claim.
+
+## 3.5.0 • 18 ธันวาคม 2569
+ใช้ AUDIT.md §1–10 เป็นแหล่ง traceability ฉบับล่าสุด (รวมบรรณานุกรม DOI/PMID เท่าที่ตรวจสอบได้ ระดับการเข้าถึงและข้อจำกัด). ACSM 2026 (PMID 41843416, DOI 10.1249/MSS.0000000000003897) เป็นหลักฐานแนวทางหลักในผู้ใหญ่สุขภาพดี; ACSM 2002/2009 เป็นข้อมูลย้อนหลัง. ไม่ถือว่าเกณฑ์แอปได้ผ่านการ validate โดย ACSM
+- SCI-01/02: AHA, NIEMS, Aspetar, Meeusen ตาม AUDIT.md [18,20–22]; red-flag gate, complete readiness, professional self-report เป็น safety UX ไม่ใช่เครื่องวินิจฉัยหรือ clearance.
+- SCI-03/05: Pelland [4], Nunes [3], deltoid EMG review [10], Kubo [11]; taxonomy v2 เป็น qualitative mapping ที่ปรับตาม variation; ไม่มีค่าเทียบ physiological stimulus.
+- SCI-04/08: Halperin [9], Zourdos [15], Larsen [14], Plotkin [12]; เก็บ raw effort; RIR 4+ ไม่คำนวณค่า RPE แบบแม่นยำ; เปรียบเทียบค่าที่สอดคล้องกันได้เท่านั้น.
+- SCI-06: LeSuer [16] ตาราง 1 (full article mirror), Reynolds [17] abstract; คงสูตร v1, เป็น mathematical verification ไม่ใช่ individual validity.
+- SCI-07: NHS [23], Schumann [24], WHO [19]; app เป็น tracker ของแผนผู้ใช้ ไม่ใช่โปรแกรม NHS ที่ได้รับการรับรอง.
+- SCI-09: Iversen [6], Singer [7]; ปรับวอร์มตามบริบท, volume-load ไม่ใช่ mechanical work.
+- SCI-10: ทะเบียนในแอปอัปเดตแล้ว; รายละเอียดรวมข้อจำกัดไว้ใน AUDIT.md. ยังไม่ได้ตรวจ full text, risk of bias, retraction/correction และ COI ครบทุกเรื่อง เป็น targeted academic audit ไม่ใช่ SR ใหม่

@@ -138,6 +138,52 @@ function budget(logs,c,t=Date.now()){
 function signals(r){
  return [r.fatigue>=7||r.doms>=7,[r.sleep,r.ready,r.recovered].some(n=>n!=null&&n<=2)||r.stress>=7,!!r.decline]
 }
+// Readiness is a self-report, not medical clearance. Missing values never count as zero.
+const readinessFields=['fatigue','doms','stress','pain','sleep','ready','recovered']
+const completeReadiness=r=>!!r&&readinessFields.every(k=>Number.isInteger(r[k])&&r[k]>=(['sleep','ready','recovered'].includes(k)?1:0)&&r[k]<=(['sleep','ready','recovered'].includes(k)?5:10))
+const medicalGate=p=>p.medicalReview&&!p.medicalReview.clearedAt?p.medicalReview:null
+const medicalText=g=>g?.kind==='urgent'?'หยุดฝึก • หากมีเจ็บหน้าอก เป็นลม หรือหอบรุนแรงผิดปกติในขณะนี้ โทร 1669 ในไทย • ต้องได้รับการประเมินจากบุคลากรทางการแพทย์ก่อนกลับไปฝึก':'หยุดฝึกและรับการประเมินจากบุคลากรทางการแพทย์ก่อนกลับไปฝึก • อาการบวม ทรุด ใช้งานผิดปกติ หรือปวดมากไม่สามารถประเมินจากคะแนนความพร้อมได้'
+function latchMedical(p,kind,at=Date.now()){
+ const old=medicalGate(p)
+ p.medicalReview={kind:old?.kind==='urgent'||kind==='urgent'?'urgent':'injury',at:Math.max(at,old?.at??0),clearedAt:null}
+ p.hold=p.medicalReview.kind==='urgent'?'stop':'pain';p.since=p.medicalReview.at
+}
+function canReleaseHold(p){
+ if(medicalGate(p)||p.hold==='stop')return false
+ if(!['reduce','rest','pain'].includes(p.hold)||assess(p.checks)[0]!==1)return false
+ return new Set(p.checks.filter(x=>x.time>p.since&&assess([x],null,x.time)[0]===1&&!x.unsafe&&!x.emergency).map(x=>dayKey(x.time))).size>=2
+}
+function registerReadiness(p,r){
+ p.checks.push(r)
+ if(r.emergency||r.unsafe||r.pain>=8){latchMedical(p,r.emergency?'urgent':'injury',r.time);return}
+ if(medicalGate(p))return
+ const state=assess(p.checks),hold=r.pain>0?'pain':state[0]===4?'rest':state[0]===3?'reduce':''
+ const priorities=['','reduce','rest','pain','stop']
+ if(hold&&priorities.indexOf(hold)>=priorities.indexOf(p.hold)){p.hold=hold;p.since=r.time}
+}
+function carryMedicalGate(target,source){
+ const g=medicalGate(source.p)
+ if(g){const old=medicalGate(target.p);latchMedical(target.p,old?.kind==='urgent'||g.kind==='urgent'?'urgent':'injury',Math.max(old?.at??0,g.at))}
+}
+function reconcileMedical(z){
+ // A legacy confirmation of readiness is not evidence of professional assessment.
+ const p=z.p,cleared=p.medicalReview?.clearedAt??-1
+ const events=(p.checks||[]).filter(r=>r.emergency||r.unsafe||r.pain>=8).map(r=>({kind:r.emergency?'urgent':'injury',at:r.time}))
+ for(const a of z.cardio||[]){if(a.urgent)events.push({kind:'urgent',at:a.time});if(a.afterUrgent)events.push({kind:'urgent',at:a.afterUrgentAt??a.afterAt??a.time})}
+ for(const l of [...(z.logs||[]),...(z.active?[z.active]:[]),...(z.painEvent?[z.painEvent]:[])])if(joint(l)>=4)events.push({kind:'injury',at:l.time})
+ if(p.hold==='stop'&&!medicalGate(p)&&!(p.medicalReview?.clearedAt))events.push({kind:'urgent',at:p.since??0})
+ const fresh=events.filter(e=>e.at>cleared&&(!medicalGate(p)||e.at>p.medicalReview.at||e.kind==='urgent'&&p.medicalReview.kind!=='urgent'))
+ if(fresh.length)latchMedical(p,fresh.some(e=>e.kind==='urgent')?'urgent':'injury',fresh.reduce((n,e)=>Math.max(n,e.at),0))
+ if(medicalGate(p))p.hold=p.medicalReview.kind==='urgent'?'stop':'pain'
+}
+function recordMedicalReview(p,now=Date.now()){
+ if(!medicalGate(p)||!p.checks.length)return false
+ const r=p.checks.at(-1)
+ if(!completeReadiness(r)||r.time<p.medicalReview.at||now-r.time>86400000||r.pain!==0||r.emergency||r.unsafe||r.severe||assess([r],null,now)[0]!==1)return false
+ p.medicalReview={...p.medicalReview,clearedAt:Math.max(now,p.medicalReview.at),reportedProfessionalAssessment:true}
+ p.hold='reduce';p.since=now
+ return true
+}
 function assess(records,hold=null,now=Date.now()){
  if(hold==='stop'||records.at(-1)?.emergency)return [4,'หยุดฝึกทันที หากเจ็บหน้าอก เป็นลม หรือหอบผิดปกติรุนแรง ขอความช่วยเหลือฉุกเฉิน โทร 1669 ในไทย']
  if(hold==='pain'||records.at(-1)?.unsafe||records.at(-1)?.pain>0)return [4,'หยุดท่าที่เจ็บ หากบวม เข่าทรุด หรือใช้งานผิดปกติ ให้รับการประเมินก่อนกลับมาฝึก']
@@ -147,31 +193,46 @@ function assess(records,hold=null,now=Date.now()){
  if(hold==='rest'||last?.severe||flags.slice(-2).filter(a=>a[2]).length===2&&flags.filter(a=>a[0]||a[1]).length>=2)return [4,'พักและประเมินใหม่ • พิจารณาลดเซต 30–50% หรือฝึกเบาลงเมื่อพร้อม']
  if(hold==='reduce'||flags.filter(a=>a.filter(Boolean).length>=2).length>=2)return [3,'มีสัญญาณสะสม • ลองลดเซต 20–30% หรือเพิ่มวันพัก']
  if(flags.at(-1)?.some(Boolean))return [2,'คงน้ำหนัก พักเพิ่ม และเหลือแรงอีกประมาณหนึ่งครั้ง']
- if(!last||now-last.time>86400000||last.fatigue==null||last.pain==null||last.ready==null&&last.recovered==null)return [0,'เช็กความล้า อาการเจ็บ และความพร้อมก่อนเพิ่มภาระ']
+ if(!last||now-last.time>86400000||!completeReadiness(last))return [0,'ข้อมูลความพร้อมไม่ครบหรือเก่า • เช็กครบทุกด้านก่อนเสนอเพิ่มภาระ']
  return [1,'พร้อมตามข้อมูลที่รายงาน'+(recent.length<3?' • ข้อมูลแนวโน้มยังน้อย':'')]
 }
 function recovery(logs,p){
+ if(medicalGate(p))return [4,medicalText(medicalGate(p))]
  if(unresolved(logs,p))return [4,'หยุดและประเมินอาการเจ็บก่อนฝึก']
  const state=assess(p.checks,p.hold)
  const l=logs.at(-1)
  if(l&&l.time>=(p.checks.at(-1)?.time??0)&&[l.pre,l.post].some(a=>a?.[0]>=4||a?.[1]>=4||a?.[4]&&a[4]<=2)&&state[0]<2)return [2,'บันทึกความพร้อมใหม่หลังพบความล้าหรือความพร้อมต่ำ']
  return state
 }
+// Set-specific effort; the raw response is kept. At low effort, exact RIR is unreliable.
+const effortKnown=s=>Number.isFinite(s.rpe)&&s.rpe>=1&&s.rpe<=10
+const effortForComparison=s=>effortKnown(s)&&s.rpe>6
+const targetRirText=r=>r<=6?'4+ / ไม่แน่ใจ':String(10-r)
+function effortFields(source,raw){
+ if(!['rpe','rir'].includes(source)||!Number.isFinite(raw))return {rpe:'',rir:'',effortSource:source,effortRaw:null}
+ return source==='rpe'?{rpe:raw,rir:raw>6?10-raw:'',effortSource:source,effortRaw:raw}:{rir:raw,rpe:raw<4?10-raw:'',effortSource:source,effortRaw:raw}
+}
+function effortText(s){
+ if(s.effortSource==='rpe'&&s.effortRaw!==undefined&&s.effortRaw!==null)return 'RPE '+s.rpe+' (รายงาน) · RIR ≈ '+(s.rir===''?'4+ / ไม่แน่ใจ':s.rir)
+ if(s.effortSource==='rir'&&s.effortRaw!==undefined&&s.effortRaw!==null)return 'RIR '+(s.rir>=4?'4+ (รายงาน '+s.rir+')':s.rir+' (รายงาน)')+' · RPE '+(s.rpe===''?'ไม่ประมาณ':'≈ '+s.rpe)
+ if(!effortKnown(s))return 'ไม่ระบุ'
+ return 'RPE '+s.rpe+' · RIR ≈ '+targetRirText(s.rpe)+' (ข้อมูลเดิม)'
+}
 function comparePerformance(a,b){
  if(!a||!b||a.id!==b.id||a.context!==b.context||!a.context||a.n!==b.n||a.top!==b.top||a.hi!==b.hi||a.lo!==b.lo)return null
  const A=working(a),B=working(b)
  if(A.length!==a.n||B.length!==b.n)return null
- let dif=0,eff=0,load=0
  for(let i=0;i<A.length;i++){
   const x=A[i],y=B[i]
-  if(x.rpe===''||y.rpe===''||Math.abs(x.rpe-y.rpe)>1||x.convention!==y.convention||x.left!=null||y.left!=null)return null
-  if(i<A.length-1&&(!x.rest||!y.rest||Math.abs(x.rest-y.rest)>Math.max(30,x.rest*.2)))return null
-  dif+=y.reps-x.reps;eff+=y.rpe-x.rpe;load+=y.kg-x.kg
+  if(!effortForComparison(x)||!effortForComparison(y)||Math.abs(x.rpe-y.rpe)>1||x.convention!==y.convention||x.unit!==y.unit||x.implements!==y.implements||x.left!=null||y.left!=null)return null
+  if(i<A.length-1&&(!x.rest||!y.rest||['unknown','pending'].includes(x.restMode)||['unknown','pending'].includes(y.restMode)||Math.abs(x.rest-y.rest)>Math.max(30,x.rest*.2)))return null
  }
- if(A.every((x,i)=>x.kg===B[i].kg))return dif<=-2&&eff>=0?-1:dif>0&&eff<=0?1:0
- if(A.every((x,i)=>x.kg<B[i].kg)&&dif>=0&&eff<=0)return 1
- const v=x=>Math.max(...working(x).map(epley))
- return v(a)&&v(b)&&v(b)<=v(a)*.95&&eff>=0?-1:null
+ // No averaging of opposing changes: mixed results/effort differences are inconclusive.
+ const cmp=A.map((x,i)=>[B[i].kg-x.kg,B[i].reps-x.reps,B[i].rpe-x.rpe])
+ if(cmp.every(([k,r,e])=>!k&&!r&&!e))return 0
+ if(cmp.every(([k,r,e])=>k>=0&&r>=0&&e<=0)&&cmp.some(([k,r,e])=>k>0||r>0||e<0))return 1
+ if(cmp.every(([k,r,e])=>k<=0&&r<=0&&e>=0)&&cmp.some(([k,r,e])=>k<0||r<0))return -1
+ return null
 }
 function historyFor(id,logs){
  return logs.filter(l=>Date.now()-l.time<=42*86400000&&l.c.ease==='ปกติ'&&l.status==='completed'&&!jointPain(l)&&!l.edited).flatMap(l=>l.xs.filter(x=>x.id===id)).slice(-4)
@@ -185,7 +246,7 @@ function advice(x,logs,p,c){
  const sets=working(last),load=sets[0]?.kg
  if(last.goalSets!=null&&last.goalSets!==x.n||last.sets.some(s=>!s.warm&&s.outcome&&s.outcome!=='completed'))return ['ปรับจำนวนเซตหรือทำไม่ครบ • รอข้อมูลใหม่']
  if(hist.length>=2&&comparePerformance(hist.at(-2),last)===-1)return ['ผลลดลง คงโหลดและตรวจการพัก']
- if(!load||sets.length!==x.n||sets.some((s,j)=>s.rpe===''||s.left!=null||s.implements===2||s.kg!==(j&&x.top?backoff(load,x.id,p):load))||x.kg!==''&&x.kg!==load)return ['คงโหลด • ตรวจเซต น้ำหนัก และ RPE ให้ครบ']
+ if(!load||sets.length!==x.n||sets.some((s,j)=>!effortForComparison(s)||s.left!=null||s.implements===2||s.kg!==(j&&x.top?backoff(load,x.id,p):load))||x.kg!==''&&x.kg!==load)return ['คงโหลด • ตรวจเซต น้ำหนัก และ RPE ให้ครบ']
  if(sets.some((s,j)=>s.rpe>target(x,j).rpe||s.reps<target(x,j).lo))return ['ทบทวนเทคนิคและความล้า พิจารณาลดน้ำหนัก']
  if(sets.every((s,j)=>s.reps>=target(x,j).hi)){
   const {step,limit}=increment(x.id,p),next=+(load+step).toFixed(3)

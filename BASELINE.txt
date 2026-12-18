@@ -1,13 +1,8 @@
+Static build: PASS (15 files)
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
-> liftday@3.3.1-preview.1 build
-> node tests/build.cjs
-
-PASS static build 15 files
-npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
-
-> liftday@3.3.1-preview.1 test
-> node tests/integration.cjs && node tests/matrix.cjs && node tests/migrate.cjs && node tests/sw.cjs && node tests/priority.cjs
+> liftday@3.5.0-preview.1 test
+> node tests/integration.cjs && node tests/matrix.cjs && node tests/migrate.cjs && node tests/sw.cjs && node tests/priority.cjs && node tests/priority-contract.cjs && node tests/academic-contract.cjs
 
 PASS 11 view templates
 PASS 300 configs, equipment, variations, time
@@ -16,7 +11,7 @@ PASS recovery, progression, calendar
 PASS start, timer, commit, restore, duplicate, v1, orphan, CSV, editor
 PASS quota, retry
 PASS 5 to 2 budget, fractional counting, filtering, HTML escaping, duplicates, invalid scope
-PASS six controls, 63 combinations, 61 exercises, exclusions and plans
+PASS six controls, 63 combinations, 62 exercises, exclusions and plans
 PASS direct toggle and restore
 PASS preview isolation, repeats, weekly totals, history filter, rollback
 PASS unavailable bars, explicit exclusions, 15-minute warning, transitions
@@ -34,56 +29,46 @@ PASS reload
 31 H 15 [ 'sq', 'rdl' ]
 31 H 20 [ 'sq,cr', 'rdl,lat' ]
 31 H 30 [ 'sq,cr,im', 'rdl,lat,im' ]
-31 H 45 [ 'sq,cr,im,drl,side', 'rdl,lat,im,rear,bi,side' ]
-31 H 60 [ 'sq,cr,im,drl,side', 'rdl,lat,im,rear,bi,calf,side' ]
+31 H 45 [ 'sq,cr,im,drl,cs', 'rdl,lat,im,rear,bi,ms' ]
+31 H 60 [ 'sq,cr,im,drl,side', 'rdl,lat,im,rear,bi,calf,cs' ]
 31 P 15 [ 'sq', 'dl' ]
 31 P 20 [ 'sq,cr', 'dl,lat' ]
 31 P 30 [ 'sq,bench,cr', 'dl,bench,lat' ]
-31 P 45 [ 'sq,bench,cr,drl,side', 'dl,bench,lat,side' ]
-31 P 60 [ 'sq,bench,cr,drl,side', 'dl,bench,lat,rear,tri,side' ]
+31 P 45 [ 'sq,bench,cr,drl,cs', 'dl,bench,lat,rear,cs' ]
+31 P 60 [ 'sq,bench,cr,drl,cs', 'dl,bench,lat,rear,tri,cs' ]
 { total: 3150, empty: 0, over: 0, wrong: 0, pairs: 256, possible: 256 }
 PASS real 2.6 code fixture: finished log, active session, paused timer and untouched v1 base
 PASS SW simulated install, interruption, scoped cleanup, offline shell and 14 assets
 P 3 60 ปกติ ปกติ focus ไหล่ข้าง directDays/sets/indirect [ 2, 4, 2 ] valid true days [
-  [ 'Full Body A', 55, 'sq:3 bench:3 cr:2 curl:1 abs:1 side:2' ],
+  [ 'Full Body A', 57, 'sq:3 bench:3 cr:2 curl:1 abs:1 cs:2' ],
   [ 'Full Body B', 51, 'bench:3 high:2 lat:2 side:2 tri:2' ],
   [ 'Full Body C', 50, 'dl:3 ohp:2 sr:2 lp:2 bi:2' ]
 ]
 All profiles focus: 3-day,60 minute normal
-H อก=3/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/0 | ไหล่หลัง=2/4/4 | หน้าแขน=2/4/6 | หลังแขน=2/4/6 | หน้าขา=3/6/0 | หลังขา=3/6/0 | ก้น=2/4/4 | น่อง=2/4/0 | แกนกลาง=2/4/2 | ปีกหลัง=2/4/4
-P อก=2/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/2 | ไหล่หลัง=2/4/4 | หน้าแขน=2/4/6 | หลังแขน=2/4/8 | หน้าขา=3/7/3 | หลังขา=2/4/3 | ก้น=2/5/7 | น่อง=2/4/0 | แกนกลาง=2/4/5 | ปีกหลัง=2/4/4
+H อก=3/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/0 | ไหล่หลัง=2/4/6 | หน้าแขน=2/4/6 | หลังแขน=2/4/6 | หน้าขา=3/6/0 | หลังขา=3/6/0 | ก้น=2/4/4 | น่อง=2/4/0 | แกนกลาง=2/4/2 | ปีกหลัง=2/4/4
+P อก=2/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/2 | ไหล่หลัง=2/4/6 | หน้าแขน=2/4/6 | หลังแขน=2/4/8 | หน้าขา=3/7/3 | หลังขา=2/4/3 | ก้น=2/4/7 | น่อง=2/4/0 | แกนกลาง=2/4/5 | ปีกหลัง=2/4/4
 Lateral raise days/sets/indirect across normal schedule with 45/60 min
 H 1 45 1/1/0 sidex1
 H 1 60 1/1/0 sidex1
-H 2 45 2/3/0 sidex1|sidex2
-H 2 60 2/4/0 sidex2|sidex2
-H 3 45 2/4/0 sidex2|sidex2|-
-H 3 60 2/4/0 sidex2|sidex2|-
-H 4 45 2/4/2 sidex2|-|sidex2|-
-H 4 60 2/4/2 sidex2|-|sidex2|-
-H 5 45 2/4/2 -|sidex2|-|sidex2|-
-H 5 60 2/4/2 -|sidex2|-|sidex2|-
-P 1 45 3/3/0 sidex1|sidex1|sidex1
-P 1 60 3/3/0 sidex1|sidex1|sidex1
-P 2 45 2/2/0 sidex1|sidex1
-P 2 60 2/3/0 sidex1|sidex2
-P 3 45 2/2/2 -|sidex1|sidex1
-P 3 60 2/4/2 sidex2|sidex2|-
-P 4 45 2/4/2 sidex2|-|sidex2|-
-P 4 60 2/4/2 sidex2|-|sidex2|-
-P 5 45 2/4/2 -|sidex2|-|-|sidex2
-P 5 60 2/4/2 -|sidex2|-|-|sidex2
-gap P 2 45 หลังส่วนบน
-gap P 2 45 ไหล่หน้า
-gap P 2 45 ไหล่หลัง
-gap P 2 45 หน้าแขน
-gap P 2 45 หลังแขน
-gap P 2 45 น่อง
-gap P 2 45 แกนกลาง
-gap P 2 45 ปีกหลัง
-gap P 3 45 ก้น
-gap P 3 45 ปีกหลัง
-normal configs (2-5 days,45/60 mins,13 muscles excluding unspecified) { total: 208, zero: 1, one: 9, pass: 198, invalid: 0 }
+H 2 45 2/4/0 csx2|msx2
+H 2 60 2/4/0 sidex2|csx2
+H 3 45 2/4/0 sidex2|-|msx2
+H 3 60 2/4/0 sidex2|-|csx2
+H 4 45 2/4/2 csx2|-|sidex2|-
+H 4 60 2/4/2 csx2|-|sidex2|-
+H 5 45 2/4/2 -|csx2|-|sidex2|-
+H 5 60 2/4/2 -|csx2|-|sidex2|-
+P 1 45 3/3/0 csx1|csx1|csx1
+P 1 60 3/3/0 csx1|csx1|csx1
+P 2 45 2/4/0 csx2|csx2
+P 2 60 2/4/0 csx2|csx2
+P 3 45 3/4/1 csx1|sidex1|msx2
+P 3 60 2/4/2 csx2|sidex2|-
+P 4 45 2/4/2 csx2|-|csx2|-
+P 4 60 2/4/2 csx2|-|csx2|-
+P 5 45 2/4/1 -|sidex2|-|csx2|-
+P 5 60 2/4/2 -|sidex2|-|-|csx2
+normal configs (2-5 days,45/60 mins,13 muscles excluding unspecified) { total: 208, zero: 0, one: 0, pass: 208, invalid: 0 }
 P 3 30 ประคอง ปกติ focus ไหล่ข้าง directDays/sets/indirect [ 0, 0, 1 ] valid true days [
   [ 'Full Body A', 27, 'sq:1 bench:1 cr:1' ],
   [ 'Full Body B', 27, 'bench:1 high:1 lat:1' ],
@@ -111,20 +96,17 @@ P 3 60 ปกติ ลดโหลด focus ไหล่ข้าง directDays
 ]
 PERSISTENCE: pass changing focus and saved value
 PREVIEW UI handler reproduced selection: [ 2, 4, 2 ]
-npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
-
-> liftday@3.3.1-preview.1 bench
-> node tests/perf.cjs
-
-../base/www {
-  gzipJS: 47413,
-  jsonChars: 1326137,
-  navMedianMs: '3.36',
-  journalP95ms: '0.138'
+MP-02/06 independent oracle: {
+  baseCount: 20,
+  multi: 208,
+  single: 52,
+  windows: 832,
+  volumeMet: 260,
+  volumePartial: 0,
+  volumeUnmet: 0
 }
-www {
-  gzipJS: 68296,
-  jsonChars: 2741236,
-  navMedianMs: '5.97',
-  journalP95ms: '0.052'
-}
+MP-03/06 constrained: { flex: 130, constrained: 1664, invalid: 26, partialCount: 262 }
+PASS MP-01–09 contracts, snapshot/migration, recovery, cardio custom-step validation
+PASS SCI-01/02: all 7 readiness domains, red flag latch, medical self-report, legacy/import/reload/start blocked
+PASS SCI-03/04/05/06/08: coverage, primary/secondary, raw effort, unknown, four distinct comparison outcomes
+PASS SCI-07: stable ID/version, prerequisites, duplicate day, symptom/RPE/follow-up, spacing, readiness and emergency gate

@@ -3,7 +3,7 @@ async function check(root,broken){
  const events={},store=new Map(),legacy='liftday-scope-'+encodeURIComponent(root)+'-v260'
  const cache={keys:async()=>[...store.keys()].map(url=>({url})),put:async(u,r)=>store.set(u,r)}
  let offline=false,removed=[]
- const context={self:{location:{href:root+'sw.js?v=340'},addEventListener:(n,f)=>events[n]=f},URL,Response,AbortSignal,encodeURIComponent,caches:{open:async()=>cache,keys:async()=>[legacy,'foreign'],delete:async k=>removed.push(k),match:async u=>store.get(u)},fetch:async url=>{
+ const context={self:{location:{href:root+'sw.js?v=351'},addEventListener:(n,f)=>events[n]=f},URL,Response,AbortSignal,encodeURIComponent,caches:{open:async()=>cache,keys:async()=>[legacy,'foreign'],delete:async k=>removed.push(k),match:async u=>store.get(u)},fetch:async url=>{
  if(offline)throw Error('offline')
  const file=new URL(url.url||url).pathname.slice(new URL(root).pathname.length)||'index.html'
  if(broken&&file==='engine.js')throw Error('interrupted')

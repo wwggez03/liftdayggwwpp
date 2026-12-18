@@ -36,6 +36,7 @@ const path=[
 function icon(i){return `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${path[i]}" ${i===12?'fill="currentColor"':''}/></svg>`}
 function btn(t,cmd,cls='',i=-1,alt=''){return `<button type="button" class="${cls}" onclick="${cmd}" ${alt?'aria-label="'+esc(alt)+'" title="'+esc(alt)+'"':''}>${i>=0?icon(i):''}${t}</button>`}
 const go=(n,t,i=n,cls='link')=>btn(t,'openPage('+n+')',cls,i)
+const disclose=(title,body,cls='')=>'<details class="quietDisclosure '+cls+'"><summary>'+title+'</summary><div class="disclosureBody">'+body+'</div></details>'
 const small=t=>'<small>'+t+'</small>',warn=t=>'<div class="warn">'+t+'</div>',pill=t=>'<span class="pill">'+t+'</span>',card=(t,a='',c='')=>`<article class="card ${c}">${t?`<div class="between"><h2>${t}</h2>${a}</div>`:''}`,end='</article>',actions=t=>'<div class="actions">'+t+'</div>',line='<div class="line"></div>',stats=ar=>'<div class="stats">'+ar.map(([k,v])=>`<div>${small(k)}<strong>${v}</strong></div>`).join('')+'</div>'
 function options(list,v){return list.map(item=>{let [k,t]=Array.isArray(item)?item:[item,item];return `<option value="${esc(k)}" ${String(k)===String(v)?'selected':''}>${esc(t)}</option>`}).join('')}
 function sel(t,v,list,fn,id=''){return `<label>${t}<select id="${id}" onchange="${fn}">${options(list,v)}</select></label>`}
@@ -135,12 +136,14 @@ function render(){
   shellKey=key
   renderedPhone=phone()
   document.documentElement.classList.toggle('dark',S.p.dark)
-  $('aside').innerHTML='<div class="brand"><img src="icon.svg?v=340" alt="">Liftday</div>'+menu()+'<div class="local">'+icon(18)+'ข้อมูลอยู่ในเครื่องนี้</div>'
+  $('aside').innerHTML='<div class="brand"><img src="icon.svg?v=351" alt="">Liftday</div>'+menu()+'<div class="local">'+icon(18)+'ข้อมูลอยู่ในเครื่องนี้</div>'
   $('nav').innerHTML=[0,1,2,5].map((i,j)=>go(i,['ภาพรวม','โปรแกรม','ฝึกวันนี้','สถิติ'][j],i,i===page?'selected':'')).join('')+btn('เพิ่มเติม',"modal('Liftday','<div class=menulist>'+menu()+'</div>')",![0,1,2,5].includes(page)?'selected':'',17)
-  $('header').innerHTML=`<div><h1>${page===0&&phone()?'<img src="icon.svg?v=340" alt="">Liftday':labels[page]}</h1>${small(date(Date.now(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div><div class="row">${btn('','toggleDark()','round',S.p.dark?21:10,'เปลี่ยนธีม')}${page===0?go(1,'ปรับแผน',13,''):page===2?go(7,'ประวัติ',7,''):go(2,act()?'ฝึกต่อ':'ฝึกวันนี้',2,'primary')}</div>`
+  $('header').innerHTML=`<div><h1>${page===0&&phone()?'<img src="icon.svg?v=351" alt="">Liftday':labels[page]}</h1>${small(date(Date.now(),{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}</div><div class="row">${btn('','toggleDark()','round',S.p.dark?21:10,'เปลี่ยนธีม')}${page===2?go(7,'ประวัติ',7,''):''}</div>`
  }
  view.innerHTML=[home,plans,session,editor,library,progress,recoverPage,historyPage,evidence,settings,calculator][page]()
- if([0,2,6].includes(page))view.insertAdjacentHTML('afterbegin',controls()+(page===2&&act()?checkTime():''))
+ if(page===6)view.insertAdjacentHTML('afterbegin','<div class="quick">'+btn('เช็กความพร้อม','openCheck()','primary',6)+'</div>');
+ if(page===2&&act()&&!phone()){view.insertAdjacentHTML('afterbegin',checkTime());view.insertAdjacentHTML('beforeend',disclose('เครื่องมือฝึก',controls(),'utilityDisclosure'))}
+ if(page===2&&!act())view.insertAdjacentHTML('beforeend',disclose('เครื่องมือเพิ่มเติม',controls(),'utilityDisclosure'))
  if(page===5)view.insertAdjacentHTML('beforeend',summaryExtra())
  if(page===4)view.insertAdjacentHTML('afterbegin',btn('เพิ่มท่าเอง','addCustom()'))
  if(page===3)view.insertAdjacentHTML('afterbegin','<div class="quick">'+btn('ใช้ฉบับร่าง','applyEditor()','primary')+btn('ทิ้งร่าง',"if(confirm('ทิ้งฉบับร่าง?')){S.editor=null;S.undo=[];S.redo=[];save();render()}")+'</div>')
@@ -155,7 +158,7 @@ function symbol(id){
  const art=['M5 12h22M5 6v13m4-15v17M23 4v17m4-15v13M4 28l3-6m21 6-3-6','M4 20l12-12m-15 9 6 6m6-18 6 6m-3 13 10-10m-13 7 6 6m4-16 6 6','M5 28V5h21v23M3 28h7m11 0h8M5 8h14l5 7M10 22h12m-6 0v6M8 17l6 5','M6 28V4h19v24M4 28h24M14 5v8m-6 2 6-2 6 2M22 9v14m-3 0h6','M6 26h20M11 26l7-15 5 15M6 17l4 5 6-4M18 6a2 2 0 1 0 4 0 2 2 0 1 0-4 0','M4 16h24M5 10v12m4-15v18M23 7v18m4-15v12']
  return `<span class="symbol" style="background:${a[0]};color:${a[1]}"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="${art[d.eq]}"/></svg></span>`
 }
-function exercise(id,sub=''){const d=db[id];return `<div class="exercise">${symbol(id)}<div>${d.name}${small(sub||muscles[d.main]+' · '+equipment[d.eq])}</div></div>`}
+function exercise(id,sub=''){const d=db[id];return `<div class="exercise">${symbol(id)}<div>${d.name}${small(sub||(d.primary??[d.main]).map(i=>muscles[i]).join(' / ')+' · '+equipment[d.eq])}</div></div>`}
 const range=x=>x.lo===x.hi?x.lo:x.lo+'–'+x.hi
 function planNotes(day){
  const current=day.xs.flatMap(x=>{
@@ -171,8 +174,8 @@ function planNotes(day){
  })
  const list=rows=>'<ul>'+rows.map(t=>'<li>'+esc(t)+'</li>').join('')+'</ul>'
  return (current.length?warn('ท่าที่ติดเงื่อนไขปัจจุบัน'+list(current)):'')+
-  (notes.length?'<details class="planReasons" open><summary>เหตุผลที่ปรับแผนตอนจัดตาราง</summary>'+list(notes)+'</details>':'')+
-  (current.length||notes.length?actions(go(9,'ตรวจท่าที่งด',9,'link')+(page===1?'':go(1,'จัดแผนใหม่',1,'link'))):'')
+  (notes.length?disclose('เหตุผลที่ปรับแผน ('+notes.length+')',list(notes)+(!current.length?actions(go(9,'ตรวจท่าที่งด',9,'link')+(page===1?'':go(1,'จัดแผนใหม่',1,'link'))):''),'planReasons'):'')+
+  (current.length?actions(go(9,'ตรวจท่าที่งด',9,'link')+(page===1?'':go(1,'จัดแผนใหม่',1,'link'))):'')
 }
 function routine(day){
  if(!day.xs.length)return warn('วันนี้ยังไม่มีท่าฝึก')+planNotes(day)
@@ -187,6 +190,7 @@ function adherenceView(logs,compact=false){
 }
 function painPending(){return unresolved(S.logs,S.p)||unresolved(S.painEvent?[S.painEvent]:[],S.p)}
 function reviewPain(){
+ if(medicalGate(S.p))return medicalReviewForm()
  let l=painPending()
  if(!l)return
  modal('ประเมินอาการปวดข้อซ้ำ',warn(safety)+'<p>ครั้งที่แจ้งเตือน '+date(l.time)+' · สูงสุด '+joint(l)+'/5</p>'+
@@ -194,13 +198,15 @@ function reviewPain(){
  small('การบันทึกนี้เก็บคะแนนเดิมไว้ หากยังเจ็บหรือยังไม่พร้อม ระบบจะคงคำเตือน')+actions(btn('บันทึกผล','closeReview()','primary')+btn('ไว้ภายหลัง','dlg.close()')))
 }
 function closeReview(){
+ if(medicalGate(S.p))return medicalReviewForm()
  let l=painPending(),v=+$('#painNow').value
  if(!l||!v)return alert('เลือกผลการประเมินก่อน')
  if(l===S.painEvent){if(v===1)delete S.painEvent}else l.review={score:v,peak:joint(l),time:Date.now()}
  save();dlg.close();render()
 }
 function statusNow(){
- if(painPending())return [4,'มีอาการปวดข้อรุนแรงที่ยังไม่ได้ประเมินซ้ำ หยุดท่าที่เกี่ยวข้องและปรึกษาผู้เชี่ยวชาญ']
+ if(medicalGate(S.p))return [4,medicalText(medicalGate(S.p))]
+ if(painPending())return [4,'มีอาการผิดปกติที่ยังไม่ได้ประเมินซ้ำ หยุดท่าที่เกี่ยวข้องและปรึกษาผู้เชี่ยวชาญ']
  const a=act(), previous=recovery(S.logs,S.p)
  if(!a)return previous
  // painPending() checked the entire history above. Only the rolling window remains.
@@ -214,8 +220,8 @@ function checkUpdate(k,i,v){
  l[k][i]=v
  if(i===2&&v>1)l.peakPain=Math.max(l.peakPain||0,v)
  if(i===2&&v>1){l.hurt=true;stopTimer()}
- saveLive()
- if(i===2&&v>1)alert(safety)
+ if(i===2&&v>=4){latchMedical(S.p,'injury',Date.now());save()}else saveLive()
+ if(i===2&&v>1)alert(medicalGate(S.p)?medicalText(medicalGate(S.p)):safety)
  const [status,reason]=statusNow()
  const note=$('#liveAdvice')
  if(note)note.innerHTML=status>=2?warn(reason):phone()?'':small(reason)
@@ -248,15 +254,15 @@ function restText(s){
 function changeRest(s,v){s.rest=v;s.restMode='manual'}
 
 
-function weekly(logs=weekLogs()){
+function weekly(logs=weekLogs(),more=''){
  let n=budget(scopeLogs(),S.plan.c).days,goal=S.plan.c.days
  const extra=adherenceView(logs,true),data=weekData(weekStart()),trained=data.dates
- return card('สัปดาห์นี้',pill('ฝึกแล้ว '+n+' / '+goal+' วัน'),'weekly')+`<div class="week">${['จ','อ','พ','พฤ','ศ','ส','อา'].map((w,i)=>{let d=new Date(weekStart()+i*86400000+43200000);let done=trained.has(dayKey(d));return `<div>${w}<b class="${done?'done':dayKey(d)===dayKey(Date.now())?'today':''}">${done?icon(15):Number(dayKey(d).slice(-2))}</b></div>`}).join('')}</div><small>${data.sets} เซตเวท · ${fmt(data.minutes)} นาที</small>${daySummary()}`+(extra?'<details><summary>เซตและท่าที่ทำครบ</summary>'+extra+'</details>':'')+end
+ return card('สัปดาห์นี้',pill('ฝึกแล้ว '+n+' / '+goal+' วัน'),'weekly')+`<div class="week">${['จ','อ','พ','พฤ','ศ','ส','อา'].map((w,i)=>{let d=new Date(weekStart()+i*86400000+43200000);let done=trained.has(dayKey(d));return `<div>${w}<b class="${done?'done':dayKey(d)===dayKey(Date.now())?'today':''}">${done?icon(15):Number(dayKey(d).slice(-2))}</b></div>`}).join('')}</div><small>${data.sets} เซตเวท · ${fmt(data.minutes)} นาที</small>`+(extra?disclose('เซตและท่าที่ทำครบ',extra):'')+more+end
 }
 const states=['ข้อมูลไม่เพียงพอ','พร้อมฝึก','ควรติดตาม','ควรปรับการฝึก','ควรพักและประเมิน']
 function recoveryCard(){
  let [n,t]=statusNow()
- return card(icon(6)+' การฟื้นตัว',page===0?go(6,'ดูรายละเอียด',-1):'')+`<span class="pill ${n===1?'positive':n>1?'danger':''}">${states[n]}</span><p class="hint">${t}</p>`+(painPending()?btn('ประเมินอาการซ้ำ','reviewPain()','primary'):page===0?go(2,act()?'บันทึกระหว่างฝึก':'ดูแผนก่อนฝึก',-1,''):'')+end
+ return card(icon(6)+' การฟื้นตัว',page===0?go(6,'ดูรายละเอียด',-1):'')+`<span class="pill ${n===1?'positive':n>1?'danger':''}">${states[n]}</span><p class="hint">${t}</p>`+(medicalGate(S.p)?btn('บันทึกผลประเมินจากผู้เชี่ยวชาญ','medicalReviewForm()','link'):'')+(painPending()?btn('ประเมินอาการซ้ำ','reviewPain()','primary'):page===0?go(2,act()?'บันทึกระหว่างฝึก':'ดูแผนก่อนฝึก',-1,''):'')+end
 }
 function bars(rows){
  const cs=coverage(rows,S.p).filter(c=>c.d).sort((a,b)=>b.d-a.d)
@@ -267,16 +273,25 @@ function lineup(d){
  if(!d.xs.length)return routine(d)
  return d.xs.map(x=>`<details class="move"><summary>${exercise(x.id,muscles[db[x.id].main])}<b>${x.n} × ${range(x)}</b></summary>
  <div>${equipment[db[x.id].eq]} · พัก ${duration(x.rest)} นาที:วินาที${x.w?' · วอร์ม '+x.w+' เซต':''}${x.top&&directLoad(x.id)?' · ลดน้ำหนักหลังเซตแรก':''}
- ${small('ความหนัก RPE '+x.rpe+' · เหลือแรงประมาณ '+(10-x.rpe)+' ครั้ง')}</div></details>`).join('')+planNotes(d)
+ ${small('ความหนัก RPE '+x.rpe+' · เหลือแรงประมาณ '+targetRirText(x.rpe)+' ครั้ง')}</div></details>`).join('')+planNotes(d)
 }
 function home(){
- const [state,reason]=statusNow(),d=act()||today(),c=act()?.c||S.plan.c,week=weekLogs(),rows=recorded(week),x=d.xs[0],planRows=planned(upcoming(S.plan,S.idx))
- return `<div class="grid top"><article class="hero"><img src="lift.webp?v=340" decoding="async" fetchpriority="high" alt=""><div class="badge"><i></i>${act()?'กำลังฝึก':'โปรแกรมวันนี้'}</div><h2>${esc(d.name)}</h2><p>${kind(c)}${c.ease!=='ปกติ'?' · '+c.ease:''}</p><div class="info"><span>${icon(11)}≈ ${minutes(d.xs)} นาที</span><span>${icon(23)}${d.xs.length} ท่า</span><span>${icon(22)}${count(d.xs)} เซต</span></div>${btn(act()?'ฝึกต่อ':'เริ่มฝึกเลย',act()?'openPage(2)':'start()', '',12)}</article>${weekly(week)}</div>`+
- (state>=2?warn(esc(reason)):'')+card('กล้ามเนื้อเน้นในแผน')+priorityPanel(S.plan,S.idx)+end+
+ const [state,reason]=statusNow(),d=act()||today(),c=act()?.c||S.plan.c,week=weekLogs()
+ const g=medicalGate(S.p)
+ return '<div class="stack dashboard">'+card('', '', 'todayCard')+
+ '<div class="todayMeta">'+small(act()?'กำลังฝึก':'ชุดฝึกถัดไป')+'<span>≈ '+minutes(d.xs)+' นาที</span></div>'+
+ '<h2 class="todayName">'+esc(d.name)+'</h2>'+small(kind(c)+(c.ease!=='ปกติ'?' · '+c.ease:''))+
+ '<div class="todayStats"><strong>'+d.xs.length+' <small>ท่า</small></strong><strong>'+count(d.xs)+' <small>เซต</small></strong></div>'+
+ (state>=2?warn(esc(reason)):'<div class="recoveryRow"><span class="pill '+(state===1?'positive':'')+'">'+states[state]+'</span>'+go(6,'การฟื้นตัว',-1,'link')+'</div>')+daySummary()+
+ (g?btn('บันทึกผลประเมินจากผู้เชี่ยวชาญ','medicalReviewForm()','primary'):painPending()?btn('ประเมินอาการซ้ำ','reviewPain()','primary'):btn(act()?'ฝึกต่อ':'เริ่มฝึก',act()?'openPage(2)':'start()','primary',12))+
+ '<div class="todayUtilities">'+btn('เช็กความพร้อม','openCheck()','link',6)+btn('เดิน / วิ่ง','cardioForm()','link',12)+go(10,'1RM',23,'link')+'</div>'+end+
  (S.next?warn('รอบถัดไป · '+esc(S.next.name)+' '+desc(S.next.c)):'')+
  (S.until>Date.now()?warn('เลื่อนนัดฝึกถึง '+date(S.until)):'')+
  (gap()?warn('เว้นช่วงฝึกนาน แนะนำเลือก “กลับมาฝึก” ในหน้าโปรแกรม'):'')+
- `<div class="grid"><div class="stack">${card('ท่าฝึกวันนี้',act()?go(2,'บันทึกต่อ'):go(3,'แก้ไข',3))}<small>เซต × ครั้ง · แตะชื่อท่าเพื่อดูรายละเอียด</small>${lineup(d)}${end}${card('คำแนะนำครั้งถัดไป')}${x?'<b>'+db[x.id].name+'</b><p>'+(act()&&state!==1?reason:recommend(x,c)[0])+'</p>':''}${small('ค่าประมาณจากประวัติท่าเดียวกัน ตรวจคำแนะนำรายท่าก่อนเริ่มฝึก')}${end}</div><div class="stack">${recoveryCard()}${window.LiftPwa?.tile("home")||""}${card('กล้ามเนื้อหลัก',go(5,'ดูสถิติ',-1))}${small('แผน '+S.plan.c.days+' วันฝึกถัดไป · '+planRows.length+' เซตฝึก')}<p></p>${bars(planRows)}${end}${card('ผลจริงสัปดาห์นี้')}${small('โหลดภายนอก · กก. × ครั้ง')}<h2>${fmt(externalVolume(attempts(weekLogs())))} กก.</h2>${trend(selected,true)}${end}</div></div>`
+ '<div class="grid dashboardGrid"><div class="stack">'+card('ท่าฝึกวันนี้',act()?go(2,'บันทึกต่อ',-1,'link'):go(3,'แก้ไข',3,'link'))+lineup(d)+end+'</div>'+
+ '<div class="stack">'+weekly(week,disclose('สถิติการฝึก',small('โหลดภายนอก (กก. × ครั้ง)')+'<h2>'+fmt(externalVolume(attempts(week)))+'</h2>'+bars(recorded(week))+trend(selected,true)+go(5,'ดูทั้งหมด',-1,'link')))+
+ card('กล้ามเนื้อเน้น',go(1,'ปรับแผน',-1,'link'))+priorityPanel(S.plan,S.idx,false)+end+'</div></div>'+
+ '</div>'
 }
 
 function plans(){
@@ -285,7 +300,7 @@ function plans(){
  (S.next?warn('รอบถัดไป · '+esc(S.next.name)+' '+desc(S.next.c))+btn('ยกเลิกแผนรอ','S.next=null;save();render()'):'')+
  actions(S.plan.days.map((d,i)=>btn(esc(d.name),'selectDay('+i+')',S.idx===i?'selected':'' )).join(''))+
  small('เลือกวันเพื่อเปลี่ยนลำดับเริ่มต้น · วันถัดไปจะเลื่อนไปเมื่อบันทึกเสร็จ')+end+
- card('ปรับแผนฝึก')+planShortcuts()+small('เป้าหมาย '+esc(S.p.goal)+' · กล้ามเนื้อเน้น '+focusName(focusIndex(S.p))+' • ตรวจแผนใหม่ก่อนยืนยัน')+actions(btn('ใช้ตัวเลือกตามเป้าหมาย','suggestConfig()','link'))+'<div class="form">'+sel('รูปแบบ',c.mode,[['H',kind(config)],['P','Powerbuilding']],'preview()','mode')+sel('วันต่อสัปดาห์',c.days,[1,2,3,4,5],'preview()','days')+sel('เวลาฝึกต่อวัน (นาที)',c.cap,[15,20,30,45,60],'preview()','cap')+sel('ตาราง',c.kind,['ปกติ',['ยืดหยุ่น','ยืดหยุ่น · Flexible'],['ประคอง','ประคอง · Survival']],'preview()','kind')+sel('ความหนัก',c.ease,['ปกติ',['ลดโหลด','ลดโหลด · Deload'],'กลับมาฝึก'],'preview()','ease')+'</div>'+sel('การนับวันและเวลา • มีผลทันที',S.p.scope,[['all','รวมเวทและคาร์ดิโอ'],['weights','เฉพาะเวท']],"pref('scope',this.value);preview()")+'<small id="capNote" hidden>เมื่อมีเวลาต่ำกว่า 45 นาที แอปจะใช้ตารางประคอง</small><div id="optionalRest"><label class="check"><input type="checkbox" id="extraRest" onchange="preview()" '+(c.extraRest?'checked':'')+'>ใช้เวลาที่เหลือเพิ่มพัก 60 วินาทีในท่าหลายข้อเมื่อยังไม่เกิน 60 นาที</label></div><div id="compare"></div>'+end+card('โปรแกรมที่บันทึกไว้')+btn('บันทึกสำเนาแผนนี้','copyPlan()','',16)+S.saved.map((v,i)=>`<div class="entry"><b>${esc(v.name)}</b>${small(desc(v.c))}${actions(btn('เปรียบเทียบ','compareSaved('+i+')')+btn('ลบ','removeSaved('+i+')','danger'))}</div>`).join('')+end+'</div>'
+ card('ปรับแผนฝึก')+small('เป้าหมาย '+esc(S.p.goal)+' · กล้ามเนื้อเน้น '+focusName(focusIndex(S.p))+' • ตรวจแผนใหม่ก่อนยืนยัน')+actions(btn('ใช้ตัวเลือกตามเป้าหมาย','suggestConfig()','link'))+'<div class="form">'+sel('รูปแบบ',c.mode,[['H',kind(config)],['P','Powerbuilding']],'preview()','mode')+sel('วันต่อสัปดาห์',c.days,[1,2,3,4,5],'preview()','days')+sel('เวลาฝึกต่อวัน (นาที)',c.cap,[15,20,30,45,60],'preview()','cap')+sel('ตาราง',c.kind,['ปกติ',['ยืดหยุ่น','ยืดหยุ่น · Flexible'],['ประคอง','ประคอง · Survival']],'preview()','kind')+sel('ความหนัก',c.ease,['ปกติ',['ลดโหลด','ลดโหลด · Deload'],'กลับมาฝึก'],'preview()','ease')+'</div>'+disclose('ตัวเลือกเพิ่มเติม',planShortcuts()+sel('การนับวันและเวลา • มีผลทันที',S.p.scope,[['all','รวมเวทและคาร์ดิโอ'],['weights','เฉพาะเวท']],"pref('scope',this.value);preview()")+'<div id="optionalRest"><label class="check"><input type="checkbox" id="extraRest" onchange="preview()" '+(c.extraRest?'checked':'')+'>ใช้เวลาที่เหลือเพิ่มพัก 60 วินาทีในท่าหลายข้อเมื่อยังไม่เกิน 60 นาที</label></div>')+'<small id="capNote" hidden>เวลาต่ำกว่า 45 นาที: ใช้ตารางประคอง</small><div id="compare"></div>'+end+card('โปรแกรมที่บันทึกไว้',pill(S.saved.length+' แผน'))+disclose('เปิดรายการและสำรองแผน',btn('บันทึกสำเนาแผนนี้','copyPlan()','',16)+S.saved.map((v,i)=>`<div class="entry"><b>${esc(v.name)}</b>${small(desc(v.c))}${actions(btn('เปรียบเทียบ','compareSaved('+i+')')+btn('ลบ','removeSaved('+i+')','danger'))}</div>`).join(''))+end+'</div>'
 }
 function selectDay(i){if(act())return toast('กำลังฝึกอยู่ กรุณาจบหรือยกเลิกครั้งนี้ก่อน');S.idx=i;S.until=0;save();openPage(2)}
 function suggestConfig(){
@@ -311,13 +326,15 @@ function bestDay(plan){
 }
 function compare(plan,savedIndex=-1){
  const c=plan.c,b=bestDay(plan),recent=coverage(recorded(S.logs.filter(l=>Date.now()-l.time<S.p.recent*3600000)),S.p).filter(m=>m.d)
- return planFacts(plan)+'<p>'+ (c.mode==='H'?'เน้นกล้ามเนื้อ เพิ่มครั้งก่อนเพิ่มน้ำหนัก':'เน้นแรงใน Squat, Bench และ Deadlift ใช้ช่วงครั้งต่ำในท่าหลัก')+'</p>'+small(['','รักษาความต่อเนื่องเป็นหลัก โอกาสสะสมเซตและฝึกทักษะลดลง','ครอบคลุมทั่วตัว แต่โอกาสฝึกท่าซ้ำลดลง','ฝึกทั่วตัว สลับจุดเน้น','แบ่งช่วงบนและล่าง','กระจายท่าหลักและเสริมหลายวัน'][c.days])+
- (c.kind!=='ปกติ'?warn('วนตามลำดับโดยไม่สะสมวันค้าง '+(c.kind==='ประคอง'?'รักษาความต่อเนื่องด้วยไม่เกิน 3 ท่าต่อครั้ง':'สลับชุดทั่วตัวตามเวลาว่าง')+' · จำกัดจำนวนวันตามที่เลือก'):'')+
- (c.ease!=='ปกติ'?warn('ลดเซตและ RPE ชั่วคราว เริ่มด้วยน้ำหนักเบา ประเมินใหม่หลังจบรอบและเลือกแผนปกติเมื่อพร้อม'):'')+
- table(['แผน','วัน / นาทีสูงสุด','เซตตามวันฝึก','เวลารวมโดยประมาณ'],[S.plan,plan].map((v,i)=>[(i?'ใหม่ · ':'เดิม · ')+esc(v.name),v.c.days+' / '+v.c.cap,planned(upcoming(v,i?b:S.idx)).length,sum(upcoming(v,i?b:S.idx).map(d=>minutes(d.xs)))+' นาที']))+
- small('ประมาณตามจำนวนวันฝึกที่เลือก เริ่มจากลำดับถัดไป วนซ้ำเมื่อจำนวนวันเกินจำนวนชุด')+'<p>ฝึกตรงใน '+S.p.recent+' ชม. ล่าสุด · '+(recent.map(m=>m.name+' '+m.d+' เซต').join(', ')||'ยังไม่มี')+'</p>'+small('เสนอเริ่มที่ '+esc(plan.days[b].name)+' เพื่อลดการฝึกซ้ำ ประวัติและน้ำหนักที่เคยทำในแต่ละท่ายังคงอยู่')+
- plan.days.map(d=>`<details><summary>${esc(d.name)} · ${count(d.xs)} เซต · ≈ ${minutes(d.xs)} นาที</summary>${routine(d)}</details>`).join('')+actions(btn('ใช้ตอนนี้','switchPlan(false,'+savedIndex+')','primary')+btn(act()?'หลังจบครั้งนี้':'เริ่มรอบถัดไป','switchPlan(true,'+savedIndex+')'))+small('การสลับจะเก็บสำเนาแผนเดิมไว้ · รอบสิ้นสุดเมื่อวนครบชุดฝึก')
+ const overview=[S.plan,plan].map((v,i)=>{const days=upcoming(v,i?b:S.idx);return '<div class="compareSide"><small>'+(i?'แผนใหม่':'แผนปัจจุบัน')+'</small><b>'+esc(v.name)+'</b><small>'+v.c.days+' วัน · '+v.c.cap+' นาที/วัน</small><strong>'+planned(days).length+' เซต</strong><small>≈ '+sum(days.map(d=>minutes(d.xs)))+' นาที/รอบ</small></div>'}).join('')
+ return '<section class="previewPanel"><h3>ตัวอย่างแผนใหม่</h3><div class="comparePair">'+overview+'</div>'+planFacts(plan)+
+ (c.kind!=='ปกติ'?small(c.kind==='ประคอง'?'ตารางประคอง · ไม่เกิน 3 ท่าต่อครั้ง':'ตารางยืดหยุ่น · วนตามลำดับ'):'')+
+ (c.ease!=='ปกติ'?warn('ลดเซตและ RPE ชั่วคราว · ประเมินใหม่ก่อนกลับแผนปกติ'):'')+
+ '<h3 class="dayListTitle">ชุดฝึก</h3>'+plan.days.map(d=>'<details class="previewDay"><summary><span>'+esc(d.name)+'</span><small>'+count(d.xs)+' เซต · ≈ '+minutes(d.xs)+' นาที</small></summary>'+routine(d)+'</details>').join('')+
+ '<div class="previewActions">'+btn('ใช้แผนนี้','switchPlan(false,'+savedIndex+')','primary')+btn(act()?'หลังจบครั้งนี้':'เริ่มรอบถัดไป','switchPlan(true,'+savedIndex+')')+'</div>'+
+ disclose('รายละเอียดการจัดแผน',small(c.mode==='H'?'เน้นกล้ามเนื้อ เพิ่มครั้งก่อนเพิ่มน้ำหนัก':'เน้นแรงใน Squat, Bench และ Deadlift ใช้ช่วงครั้งต่ำในท่าหลัก')+small('ฝึกตรงใน '+S.p.recent+' ชม. ล่าสุด · '+(recent.map(m=>m.name+' '+m.d+' เซต').join(', ')||'ยังไม่มี'))+small('เสนอเริ่ม '+esc(plan.days[b].name)+' เพื่อลดการฝึกซ้ำ')+small('สลับแผนจะเก็บแผนเดิมและประวัติไว้ · รอบสิ้นสุดเมื่อวนครบชุดฝึก'))+'</section>'
 }
+
 function compareSaved(i){modal('เปรียบเทียบโปรแกรม',compare(S.saved[i],i))}
 function copyPlan(){let name=prompt('ชื่อโปรแกรม',S.plan.name+' (สำเนา)');if(name?.trim()){S.saved.push({...clone(S.plan),name:name.trim().slice(0,80)});if(!save()){S.saved.pop();return}toast('บันทึกสำเนาในหน้าโปรแกรมแล้ว');render()}}
 function removeSaved(i){removeEntry('saved',i)}
@@ -363,12 +380,12 @@ function editor(){
  (S.workouts.length?'<details><summary>ชุดฝึกที่บันทึก</summary>'+S.workouts.map((a,i)=>actions(btn('ใช้ '+esc(a.name),'loadDay('+i+')')+btn('ลบ',`if(confirm('ลบชุดนี้?')){S.workouts.splice(${i},1);save();render()}`,'danger'))).join('')+'</details>':'')+
  stats([['ท่าฝึก',d.xs.length],['เซตจริงตามแผน',count(d.xs)],['นาทีโดยประมาณ',minutes(d.xs)+' / '+c.cap]])+
  (minutes(d.xs)>c.cap?warn('เกินเวลาที่เลือก ลดท่าเสริมก่อนเริ่มฝึก')+btn('ปรับให้พอดี',`if(confirm('ตัดท่าท้ายหรือลดเซต?'))alter(()=>fit(editing().xs,S.editor.c.cap))`):'')+
- small(coverage(planned([d]),S.p).filter(m=>m.d).map(m=>m.name+' '+m.d).join(' · ')+' เซตตรง')+small('บันทึกอัตโนมัติ · ลากการ์ดหรือใช้ปุ่มเลื่อนเพื่อจัดลำดับ แผนที่แก้ไม่มีผลกับครั้งที่เริ่มแล้ว')+
+ disclose('รายละเอียดและวิธีแก้แผน',small('เซตวอร์มเป็นค่าตั้งต้น เพิ่มตามโหลด ความคุ้นเคย และคำแนะนำผู้เชี่ยวชาญ; ถ้าเกินเวลา ให้ลดท่าเสริมหรือเปลี่ยนแผน ไม่ตัดวอร์มเพื่อไล่เวลา')+small(coverage(planned([d]),S.p).filter(m=>m.d).map(m=>m.name+' '+m.d).join(' · ')+' เซตตรง')+small('บันทึกอัตโนมัติ · ลากการ์ดหรือใช้ปุ่มเลื่อนเพื่อจัดลำดับ แผนที่แก้ไม่มีผลกับครั้งที่เริ่มแล้ว'))+
  d.xs.map((x,i)=>{
  let f=(label,k,min,max,step=1)=>inp(label,x[k],`property(${i},'${k}',this.value===''?'':+this.value)`,min,max,step,k==='kg')
  return `<div class="entry" draggable="true" ondragstart="editDrag=${i};this.classList.add('drag')" ondragend="this.classList.remove('drag')" ondragover="event.preventDefault()" ondrop="event.preventDefault();move(editDrag,${i})"><div class="between">${exercise(x.id)}${btn('เปลี่ยนท่า','pick('+i+')','link',13)}</div>
  ${allowed(x.id,S.p)?'':warn(esc(restrictions(x.id,S.p).join(' • ')))}
- <div class="form compact">${f('วอร์ม','w',0,8)+f('เซตฝึก','n',1,15)+f('ครั้งต่ำสุด','lo',1,60)+f('ครั้งสูงสุด','hi',1,60)+f('RPE / RIR '+(10-x.rpe),'rpe',5,10,.5)+f('พัก (วิ.)','rest',15,600)+f(loadLabel(x.id),'kg',0,1500,.001)}</div>
+ <div class="form compact">${f('วอร์ม','w',0,8)+f('เซตฝึก','n',1,15)+f('ครั้งต่ำสุด','lo',1,60)+f('ครั้งสูงสุด','hi',1,60)+f('RPE / RIR ≈ '+targetRirText(x.rpe),'rpe',5,10,.5)+f('พัก (วิ.)','rest',15,600)+f(loadLabel(x.id),'kg',0,1500,.001)}</div>
  ${loadHint(x.id)}${stepField(x.id)}${directLoad(x.id)&&x.n>1?check('Top Set + Back-off · ลด '+S.p.drop+'% เพิ่ม 2 ครั้ง ลด RPE 0.5',x.top,"property("+i+",'top',this.checked)"):""}
  ${actions((i?btn('เลื่อนขึ้น',`move(${i},${i-1})`):'')+(i<d.xs.length-1?btn('เลื่อนลง',`move(${i},${i+1})`):'')+btn('ลบ',`alter(()=>editing().xs.splice(${i},1))`,'danger',19))}</div>`
  }).join('')+actions(btn('เพิ่มท่าฝึก','pick(-1)','primary',16)+btn('ใช้ฉบับร่าง','applyEditor()'))+end
@@ -405,7 +422,7 @@ function library(){
 function listLibrary(){$('#lib').innerHTML=libraryRows()}
 function libraryDetail(id){
  const d=db[id]
- return info(id)+stepField(id)+small('รอง · '+(d.other.map(i=>muscles[i]).join(', ')||'—'))+check('ท่าโปรด',S.p.fav.includes(id),`toggle('fav','${id}',this.checked)`)+check('งดท่านี้',S.p.excluded.includes(id),`toggle('excluded','${id}',this.checked);listLibrary()`)+(allowed(id,S.p)?btn('ดูสถิติท่านี้',`selected='${id}';openPage(5)`,'link',5):warn(esc(restrictions(id,S.p).join(' • '))))
+ return info(id)+stepField(id)+small('หลัก / หลักร่วม · '+(d.primary??[d.main]).map(i=>muscles[i]).join(', '))+small('รองโดยประมาณ · '+(d.other.map(i=>muscles[i]).join(', ')||'—'))+small(esc(d.taxonomyNote??'ท่ากำหนดเอง ยังไม่ยืนยันการจัดกลุ่มกล้ามเนื้อ'))+check('ท่าโปรด',S.p.fav.includes(id),`toggle('fav','${id}',this.checked)`)+check('งดท่านี้',S.p.excluded.includes(id),`toggle('excluded','${id}',this.checked);listLibrary()`)+(allowed(id,S.p)?btn('ดูสถิติท่านี้',`selected='${id}';openPage(5)`,'link',5):warn(esc(restrictions(id,S.p).join(' • '))))
 }
 function expandMove(node,id){
  if(node.open&&!node.dataset.ready){
@@ -417,7 +434,7 @@ function libraryRows(){
  const needle=filter.toLowerCase().trim(),compact=phone()
  return keys.filter(k=>{
   const d=db[k]
-  return (groupFilter<0||groupFilter===d.main)&&(d.name+' '+equipment[d.eq]+' '+d.pattern+' '+requiredGear(k).map(gearName).join(' ')).toLowerCase().includes(needle)
+  return (groupFilter<0||(d.primary??[d.main]).includes(groupFilter))&&(d.name+' '+equipment[d.eq]+' '+d.pattern+' '+requiredGear(k).map(gearName).join(' ')).toLowerCase().includes(needle)
  }).map(id=>{
   if(compact)return card('','','foldCard')+`<details class="sectionFold" ontoggle="expandMove(this,'${id}')"><summary>${exercise(id)}</summary></details>`+end
   return card('')+exercise(id)+line+libraryDetail(id)+end
@@ -474,11 +491,12 @@ function prep(){
  (S.p.injury||S.p.limit?warn(esc(S.p.injury+' '+S.p.limit)):'')+
  (gap()?warn('เว้นช่วงนาน ลองใช้แผนกลับมาฝึก'):'')+
  (recovery(S.logs,S.p)[0]>1?warn(recovery(S.logs,S.p)[1])+(recovery(S.logs,S.p)[0]<4?btn('ลดภาระเฉพาะครั้งนี้','lighten()','link'):''):'')+
- actions(btn('เริ่มฝึก','start()','primary',12)+btn('เลื่อน 1 วัน','S.until=Math.max(Date.now(),S.until)+86400000;save();render()')+btn('ข้ามชุดนี้',"if(confirm('ข้ามโดยไม่บันทึกและไม่ทบภาระฝึก?')){advance();save();render()}"))+
- line+routine(d)+line+'<h2>คำแนะนำรายท่า</h2>'+d.xs.map((x,i)=>{const [r,k,n]=recommend(x,c);return '<div class="entry"><b>'+db[x.id].name+'</b><p>'+r+'</p>'+((k&&k!==x.kg||n)?btn('ยืนยันปรับแผน','applyAdvice('+i+')'):'')+'</div>'}).join('')+end
+ actions(btn('เริ่มฝึก','start()','primary',12))+disclose('กำหนดการฝึก',actions(btn('เลื่อน 1 วัน','S.until=Math.max(Date.now(),S.until)+86400000;save();render()')+btn('ข้ามชุดนี้',"if(confirm('ข้ามโดยไม่บันทึกและไม่ทบภาระฝึก?')){advance();save();render()}")))+
+ line+routine(d)+disclose('คำแนะนำรายท่า ('+d.xs.length+')',d.xs.map((x,i)=>{const [r,k,n]=recommend(x,c);return '<div class="entry"><b>'+db[x.id].name+'</b><p>'+r+'</p>'+((k&&k!==x.kg||n)?btn('ยืนยันปรับแผน','applyAdvice('+i+')'):'')+'</div>'}).join(''))+end
 }
 function start(adjusted=null){
  if(readOnly)return
+ if(medicalGate(S.p))return medicalReviewForm()
  if(act())return openPage(2)
  let d=adjusted||today(),c=adjusted?{...S.plan.c,ease:'ลดโหลด'}:S.plan.c,logs=weekLogs(),b=budget(scopeLogs(),c),already=b.minutes
  if(!b.same&&!b.left)return alert('ครบวันตามแผนสัปดาห์นี้แล้ว')
@@ -511,24 +529,24 @@ function pairWeight(el){
 function loadHint(id){
  return id==='ap'?small('กรอกแรงช่วยของเครื่อง ยิ่งมากยิ่งเบา ไม่นับในปริมาณยกหรือ 1RM'):db[id].eq===4?small('กรอก 0 หากไม่ถ่วงน้ำหนัก ไม่ต้องบวกน้ำหนักตัว'):db[id].eq===1?small('กรอกน้ำหนักรวมต่อครั้ง เช่น ข้างละ 10 กก. ยกพร้อมกัน 2 ข้าง กรอก 20 · สลับแขนให้กรอก 10 และรวมครั้งสองข้าง ตรวจหน่วยของประวัติเดิมก่อนเทียบ')+'<details><summary>คำนวณดัมเบลสองข้าง</summary><label>กก. ต่อข้าง<input type="number" min="0.001" max="750" step="0.001" inputmode="decimal" oninput="pairWeight(this)"><output aria-live="polite"></output></label></details>':''
 }
-function historyText(x){return working(x).map(s=>setTag(s)+' '+s.kg+' × '+s.reps+(s.rpe!==''?' @'+s.rpe:'')).join(' · ')}
+function historyText(x){return working(x).map(s=>setTag(s)+' '+s.kg+' × '+s.reps+(' • '+effortText(s))).join(' · ')}
 function session(){
  if(!act())return prep()
  if(phone())return compactSession()
  let l=act(),n=attempts([l]).length,[status,reason]=statusNow()
  return '<div class="stack">'+card(esc(l.name),pill('ทำแล้ว '+n+' เซต · แผน '+adherence([l]).sets+' เซต'))+'<div id="elapsed"></div><div id="liveAdvice">'+(status>=2?warn(reason):small(reason))+'</div>'+
- small('วอร์มทั่วไป '+S.p.base+' นาที แล้วไล่น้ำหนักตามเซตวอร์ม · กดจบพักเมื่อเริ่มเซตถัดไปเพื่อบันทึกเวลาจริง หากไม่กดจะแสดงว่าไม่ได้จับ · กรอกผลจริงก่อนกดเครื่องหมายถูก · RIR ≈ 10 − RPE')+
+ small('RPE เซต / RIR: ช่องที่กรอกล่าสุดเป็นข้อมูลหลัก • เมื่อ RIR ≥4 ระบบไม่แปลงเป็นค่าที่แม่นยำ • ต่างจาก Session RPE ของทั้งครั้ง')+small('วอร์มทั่วไป '+S.p.base+' นาที แล้วไล่น้ำหนักตามเซตวอร์ม · กดจบพักเมื่อเริ่มเซตถัดไปเพื่อบันทึกเวลาจริง หากไม่กดจะแสดงว่าไม่ได้จับ · กรอกผลจริงก่อนกดเครื่องหมายถูก · RIR ≈ 10 − RPE')+
  (S.p.limit||S.p.injury?warn(esc(S.p.limit+' '+S.p.injury)):'')+
  '<details id="pre" '+(!l.pre.some(Boolean)&&!n?'open':'')+'><summary>เช็กความพร้อมก่อนฝึก</summary>'+checklist('pre')+'</details>'+end+
  l.xs.map((x,i)=>{
  let last=prior(S.logs,x.id,1).at(-1),d=db[x.id],a=recommend(x,l.c),workIndex=0
  return card('')+'<div class="between">'+exercise(x.id)+'<div class="row tight">'+(x.sets.some(s=>s.done)?'':btn('เปลี่ยนท่า',`pick(${i},true)`,'link',13))+btn(x.skip?'กลับมาฝึก':'ข้ามท่า',`skipMove(${i})`,'ghost')+'</div></div>'+
- (x.skip?small('ข้ามส่วนที่เหลือ · เก็บเซตที่ทำแล้ว'):'<p>'+pill('แผน '+x.n+' × '+range(x)+' · RPE '+x.rpe+' / RIR '+(10-x.rpe))+' '+pill('พัก '+duration(x.rest))+'</p>'+
+ (x.skip?small('ข้ามส่วนที่เหลือ · เก็บเซตที่ทำแล้ว'):'<p>'+pill('แผน '+x.n+' × '+range(x)+' · RPE '+x.rpe+' / RIR ≈ '+targetRirText(x.rpe))+' '+pill('พัก '+duration(x.rest))+'</p>'+
  (x.kg!==''?small('เริ่ม '+x.kg+' กก.'):'')+small('ครั้งก่อน · '+(last?historyText(last)+' กก. × ครั้ง @RPE':'ยังไม่มีบันทึก'))+'<small class="liveRule" data-move="'+i+'">'+(status===1?a[0]:reason)+'</small>'+
  (x.top&&directLoad(x.id)?'<p>เซตแรกตามแผน จากนั้นลด '+S.p.drop+'% เพิ่ม 2 ครั้งและลด RPE 0.5'+backText(x)+'</p>':'')+
  loadHint(x.id)+x.sets.map((s,j)=>{
  let field=(label,key,min,max,step=1)=>`<label>${label}<input aria-label="${d.name} เซต ${j+1} ${label}" type="number" inputmode="${step===1?'numeric':'decimal'}" min="${min}" max="${max}" step="${step}" value="${s[key]}" id="s${i}-${j}-${key}" oninput="logInput(this,${i},${j},'${key}')" onchange="if(!this.checkValidity()){this.value='';logInput(this,${i},${j},'${key}')}"></label>`
- return (s.done?small(setTag(s)):btn('รูปแบบ / ผลเซต '+(j+1),`adjustSet(${i},${j})`,'link'))+`<div class="setrow ${s.done?'logged':''}"><span>${s.warm?'W':++workIndex}</span>${field(loadLabel(x.id),'kg',0,1500,.001)+field('ครั้ง','reps',1,500)+field('RPE','rpe',1,10,.5)+field('RIR','rir',0,9,.5)}${btn('',`mark(${i},${j})`,s.done?'primary':'',15,s.done?'ยกเลิกเซต':'เสร็จเซต')+btn('',`deleteSet(${i},${j})`,'ghost',14,'ลบเซต')}</div>${s.done?small(s.warm?'วอร์มแล้ว':'<span id="rest'+i+'-'+j+'">'+restText(s)+'</span> · เป้า '+range(s.aim)+' @'+s.aim.rpe):''}`
+ return (s.done?small(setTag(s)+' · '+effortText(s)):btn('รูปแบบ / ผลเซต '+(j+1),`adjustSet(${i},${j})`,'link'))+`<div class="setrow ${s.done?'logged':''}"><span>${s.warm?'W':++workIndex}</span>${field(loadLabel(x.id),'kg',0,1500,.001)+field('ครั้ง','reps',1,500)+field('RPE เซต','rpe',1,10,.5)+field('RIR','rir',0,9,.5)}${btn('',`mark(${i},${j})`,s.done?'primary':'',15,s.done?'ยกเลิกเซต':'เสร็จเซต')+btn('',`deleteSet(${i},${j})`,'ghost',14,'ลบเซต')}</div>${s.done?small(s.warm?'วอร์มแล้ว':'<span id="rest'+i+'-'+j+'">'+restText(s)+'</span> · เป้า '+range(s.aim)+' @'+s.aim.rpe):''}`
  }).join('')+actions(btn('เซตฝึก',`addSet(${i},false)`,'',16)+btn('วอร์ม',`addSet(${i},true)`,'',16))+
  txt('หมายเหตุท่าฝึก',x.note,`act().xs[${i}].note=this.value;saveLive()`))+end
  }).join('')+card('สรุปหลังฝึก',btn('เพิ่มท่า','pick(-1,true)','link',16))+checklist('post')+
@@ -538,14 +556,15 @@ function logInput(el,i,j,k){
  const s=act().xs[i].sets[j]
  if(s.done&&(s.left!=null||s.outcome==='skipped')){render();return}
  if(s.done&&(!el.checkValidity()||el.value===''&&['kg','reps'].includes(k))){s.done=false;if(S.timer?.i===i&&S.timer.j===j)stopTimer();const row=el.closest('.setrow,.recordGrid');row.classList.remove('logged');if(phone()){const group=$('.undoSet');if(group){group.className='primary';group.textContent='บันทึกเซต'}}else row.querySelector('button').classList.remove('primary')}
- s[k]=el.value===''||!el.checkValidity()?'':+el.value
+ const raw=el.value===''||!el.checkValidity()?'':+el.value
  if(k==='rpe'||k==='rir'){
-  const prev=s.effortSource
-  if(prev&&prev!==k&&s[k]!==''&&s[prev]!==''&&s[k]+s[prev]!==10&&!confirm('ตัวเลขไม่สอดคล้องกัน • ใช้ '+k.toUpperCase()+' ที่กรอกล่าสุดและคำนวณอีกช่องใหม่?')){
-   s[k]=10-s[prev];el.value=s[k];return
-  }
- }
- if(k==='rpe'||k==='rir'){let other=k==='rpe'?'rir':'rpe';s.effortSource=k;s[other]=s[k]===''?'':10-s[k];$('#s'+i+'-'+j+'-'+other).value=s[other]}
+  const prev=s.effortSource, prior=s[k]
+  if(prev&&prev!==k&&raw!==''&&raw!==prior&&(s[prev]!==''||Number.isFinite(s.effortRaw))&&!confirm('ใช้ '+k.toUpperCase()+' ที่รายงานล่าสุดเป็นข้อมูลหลัก? ช่องอื่นเป็นค่าประมาณหรือไม่ทราบ')){el.value=prior;return}
+  Object.assign(s,effortFields(k,raw))
+  const other=k==='rpe'?'rir':'rpe',field=$('#s'+i+'-'+j+'-'+other)
+  if(field)field.value=s[other]
+  const status=$('#effortStatus');if(status)status.textContent=effortText(s)==='ไม่ระบุ'?'กรอก RPE หรือ RIR (ไม่บังคับ)':effortText(s)
+ }else s[k]=raw
  saveLive()
 }
 let lastTap=null
@@ -556,12 +575,12 @@ function mark(i,j,redraw=true){
  lastTap={set:s,time:performance.now()}
  if(!s.done&&(s.kg===''||s.reps===''||!s.reps&&!['failed','skipped'].includes(s.outcome)))return toast('กรอกน้ำหนักและจำนวนครั้ง ใช้ 0 สำหรับน้ำหนักตัว')
  if(!s.done&&!allowed(x.id,S.p))return alert(db[x.id].name+' — '+restrictions(x.id,S.p).join(' • '))
- if(!s.done&&(joint(act())>1||['pain','stop','rest'].includes(S.p.hold)||act().hurt)&&!confirm(safety+' ยืนยันบันทึกเฉพาะสิ่งที่ทำไปแล้ว?'))return
+ if(!s.done&&(joint(act())>1||medicalGate(S.p)||['pain','stop','rest'].includes(S.p.hold)||act().hurt)&&!confirm((medicalGate(S.p)?medicalText(medicalGate(S.p)):safety)+' ยืนยันบันทึกเฉพาะสิ่งที่ทำไปแล้ว?'))return
  const before=clone(act()),timer=clone(S.timer)
  s.done=!s.done;s.at=Date.now()
  if(s.done)s.outcome??='completed'
  else {delete s.outcome;s.convention='total';s.implements=1;s.left=s.right=null}
- if(!s.warm&&s.done&&s.outcome==='completed'&&joint(act())<=1&&!act().hurt&&!['pain','stop','rest'].includes(S.p.hold))startTimer(i,j,x.rest)
+ if(!s.warm&&s.done&&s.outcome==='completed'&&joint(act())<=1&&!act().hurt&&!medicalGate(S.p)&&!['pain','stop','rest'].includes(S.p.hold))startTimer(i,j,x.rest)
  else if(s.done&&!s.warm)s.restMode='unknown'
  else if(S.timer?.i===i&&S.timer.j===j)stopTimer()
  if(!saveLive()){S.active=before;S.timer=timer;render();return}
@@ -755,10 +774,10 @@ function tick(){
 let weekOffset=0
 function trend(id,brief=false){
  let rows=prior(S.logs,id,12).map(x=>[date(x.time,{day:'numeric',month:'short'}),id==='ap'||db[id].eq===4?0:Math.max(...working(x).map(epley)),historyText(x)]),vs=rows.filter(r=>r[1])
- if(brief)return '<p>'+db[id].name+'</p>'+small(vs.length<2?'ยังไม่มีค่าประมาณ 1RM ให้เทียบ 2 ครั้ง':'ประมาณ 1RM · '+fmt(vs.at(-2)[1])+' → '+fmt(vs.at(-1)[1])+' กก.')
+ if(brief)return '<p>'+db[id].name+'</p>'+small(vs.length<2?'ยังไม่มีค่าประมาณ 1RM ให้เทียบ 2 ครั้ง':'e1RM ไม่ปรับ RIR · '+fmt(vs.at(-2)[1])+' → '+fmt(vs.at(-1)[1])+' กก.')
  if(!rows.length)return '<p>ยังไม่มีประวัติของท่านี้</p>'
  const max=Math.max(...vs.map(r=>r[1]))
- return table(['วันที่',loadLabel(id)+' × ครั้ง @RPE','ประมาณ 1RM (กก.)'],rows.reverse().map(([d,v,h])=>[d,h,v?fmt(v)+'<div class="bar"><i style="width:'+v/max*100+'%"></i></div>':'—']))
+ return table(['วันที่',loadLabel(id)+' × ครั้ง @RPE','e1RM ไม่ปรับ RIR (กก.)'],rows.reverse().map(([d,v,h])=>[d,h,v?fmt(v)+'<div class="bar"><i style="width:'+v/max*100+'%"></i></div>':'—']))
 }
 // Calculator drafts are kept in memory only.
 let rmKg='',rmReps='',rmSource='',rmRir=0
@@ -806,21 +825,23 @@ function progress(){
  const start=weekStart()+weekOffset*604800000,d=start+604800000
  const nextCoverage=coverage(planned(upcoming(S.plan,S.idx)),S.p)
  let logs=S.logs.filter(l=>l.time>=start&&l.time<+d),rows=recorded(logs),r=rows.filter(s=>s.rpe!==''),report=weekData(start),days=report.days,goal=weekOffset&&logs.length?logs.at(-1).c.days:S.plan.c.days
- return '<div class="stack">'+go(10,'คำนวณ 1RM',23,'primary')+card('ผลที่บันทึกจริง',pill('เริ่ม '+date(start)))+actions(btn('ก่อนหน้า','weekOffset--;render()')+btn('สัปดาห์นี้','weekOffset=0;render()')+(weekOffset?btn('ถัดไป','weekOffset++;render()'):''))+
- stats([['วันฝึก',days+' / '+goal],['มาฝึกตามวัน',percent(days,goal)],['เซตฝึก',rows.length],['โหลดภายนอก (กก. × ครั้ง)',fmt(externalVolume(attempts(logs)))],['เฉลี่ย RPE',r.length?fmt(sum(r.map(s=>s.rpe))/r.length):'—'],['นาที',report.minutes]])+small(S.p.scope==='all'?'วันและนาทีรวมเวทและคาร์ดิโอ · เซตและ RPE เฉพาะเวท':'นับเฉพาะเวท')+fourWeeks(start)+
- adherenceView(logs)+small('สัปดาห์เริ่มวันจันทร์ นับวันฝึกเทียบเป้าปัจจุบันหรือแผนล่าสุดในสัปดาห์เก่า · ปริมาณยก = ผลรวม กก. × ครั้ง ของเซตฝึกที่ยืนยัน · ท่าน้ำหนักตัวนับเฉพาะน้ำหนักถ่วง ไม่รวมแรงช่วยหรือมวลร่างกาย · ดัมเบลเดิมคิดตามตัวเลขที่บันทึก ตรวจหน่วยก่อนเปรียบเทียบ')+end+
- card('เซตตามกลุ่มกล้ามเนื้อ')+priorityPanel(S.plan,S.idx)+check('แสดงเซตถ่วงน้ำหนักโดยประมาณ',S.p.fractional,"pref('fractional',this.checked);render()")+table(['กล้ามเนื้อ','ตรง','รอง',...(S.p.fractional?['ถ่วงน้ำหนัก']:[]),'หนัก','ครั้งฝึกตรง','แผนตรง '+S.plan.c.days+' วันถัดไป'],coverage(rows,S.p).map((m,i)=>[m.name,m.d,m.ind,...(S.p.fractional?[m.weighted]:[]),m.hard,m.freq,nextCoverage[i].d]))+small('เซตถ่วงน้ำหนัก = เซตตรง + '+S.p.factor+' × เซตรอง เป็นค่าประมาณ ผลกระตุ้นจริงแตกต่างตามท่าและบุคคล นับกลุ่มก้นและหลังขาเป็นกลุ่มหลักร่วมใน RDL และ Stiff-Leg Deadlift ห้ามรวมทุกแถวแทนจำนวนเซตจริง')+
- small('เซตหนักนับเฉพาะเซตตรงที่บันทึก RPE ≥ '+S.p.hard+' · เซตรองแสดงต่างหาก ไม่นำมารวมกับเซตตรง · แผนเป็นการคาดการณ์จากลำดับที่จะฝึกต่อ')+end+
- card('แนวโน้มความแข็งแรง')+sel('ท่าฝึก · 12 ครั้งล่าสุดทุกสัปดาห์',selected,keys.map(k=>[k,db[k].name]),'selected=this.value;render()')+trend(selected)+small('Epley ≈ น้ำหนัก × (1 + ครั้ง/30) ใช้ค่าสูงสุดต่อครั้งฝึกที่ 2–10 ครั้ง แยกการยกครั้งเดียวออกจากแนวโน้ม อาจคลาดเคลื่อนเมื่อยังเหลือแรงมากหรือเปลี่ยนเทคนิค')+end+
+ return '<div class="stack progressStack">'+card('สัปดาห์ที่เลือก',go(10,'1RM',23,'link'))+small('เริ่ม '+date(start))+actions(btn('ก่อนหน้า','weekOffset--;render()')+btn('สัปดาห์นี้','weekOffset=0;render()')+(weekOffset?btn('ถัดไป','weekOffset++;render()'):''))+
+ stats([['วันฝึก',days+' / '+goal],['มาฝึกตามวัน',percent(days,goal)],['เซตฝึก',rows.length],['โหลดภายนอก (กก. × ครั้ง)',fmt(externalVolume(attempts(logs)))],['เฉลี่ย RPE',r.length?fmt(sum(r.map(s=>s.rpe))/r.length):'—'],['นาที',report.minutes]])+small(S.p.scope==='all'?'วันและนาทีรวมเวทและคาร์ดิโอ · เซตและ RPE เฉพาะเวท':'นับเฉพาะเวท')+disclose('แนวโน้ม 4 สัปดาห์',fourWeeks(start))+
+ adherenceView(logs)+disclose('วิธีนับสถิติ',small('สัปดาห์เริ่มวันจันทร์ นับวันฝึกเทียบเป้าปัจจุบันหรือแผนล่าสุดในสัปดาห์เก่า · ปริมาณยก = ผลรวม กก. × ครั้ง ของเซตฝึกที่ยืนยัน · ท่าน้ำหนักตัวนับเฉพาะน้ำหนักถ่วง ไม่รวมแรงช่วยหรือมวลร่างกาย · ดัมเบลเดิมคิดตามตัวเลขที่บันทึก ตรวจหน่วยก่อนเปรียบเทียบ'))+end+
+ card('เซตตามกลุ่มกล้ามเนื้อ')+priorityPanel(S.plan,S.idx,false)+table(['กล้ามเนื้อ','ตรงจริง','ตรงตามแผน'],coverage(rows,S.p).slice(0,13).map((m,i)=>[m.name,m.d,nextCoverage[i].d]),'compactCoverage')+disclose('สถิติละเอียด · เซตรอง / ความหนัก',check('แสดงเซตถ่วงน้ำหนักโดยประมาณ',S.p.fractional,"pref('fractional',this.checked);render()")+table(['กล้ามเนื้อ','ตรง','รอง',...(S.p.fractional?['ถ่วงน้ำหนัก']:[]),'หนัก','ครั้งฝึกตรง','แผนตรง '+S.plan.c.days+' วันถัดไป'],coverage(rows,S.p).map((m,i)=>[m.name,m.d,m.ind,...(S.p.fractional?[m.weighted]:[]),m.hard,m.freq,nextCoverage[i].d]))+small('ทะเบียน v2 คำนวณใหม่จากบันทึกเดิม • เซตถ่วงน้ำหนัก = เซตตรง + '+S.p.factor+' × เซตรอง เป็นค่าประมาณ ผลกระตุ้นจริงแตกต่างตามท่าและบุคคล นับกลุ่มก้นและหลังขาเป็นกลุ่มหลักร่วมใน RDL และ Stiff-Leg Deadlift ห้ามรวมทุกแถวแทนจำนวนเซตจริง')+
+ small('เซตตามเกณฑ์ความหนักของแอป (ไม่ใช่จุดตัดทางสรีรวิทยา) นับเฉพาะเซตตรงที่มี RPE ≥ '+S.p.hard+' · ไม่ทราบ RPE '+rows.filter(s=>!effortKnown(s)).length+' เซต (ไม่นับเป็นเซตเบา) · เซตรองแสดงต่างหาก ไม่นำมารวมกับเซตตรง · แผนเป็นการคาดการณ์จากลำดับที่จะฝึกต่อ'))+end+
+ card('แนวโน้มความแข็งแรง')+small('ค่าประมาณจากท่าเดียวกันและจำนวนครั้งที่บันทึก ไม่ปรับ RIR หรือรับรองแรงสูงสุดจริง; เปรียบเทียบเมื่อเทคนิค โหลดและความหนักใกล้เคียง')+sel('ท่าฝึก · 12 ครั้งล่าสุดทุกสัปดาห์',selected,keys.map(k=>[k,db[k].name]),'selected=this.value;render()')+trend(selected)+small('Epley ≈ น้ำหนัก × (1 + ครั้ง/30) ใช้ค่าสูงสุดต่อครั้งฝึกที่ 2–10 ครั้ง แยกการยกครั้งเดียวออกจากแนวโน้ม อาจคลาดเคลื่อนเมื่อยังเหลือแรงมากหรือเปลี่ยนเทคนิค')+end+
  card('การปรับที่ยืนยันแล้ว')+(S.trail.slice().reverse().map(a=>'<p>'+date(a.time)+' · '+db[a.id].name+' · '+esc(a.reason)+'</p>').join('')||small('ยังไม่มีการยืนยันคำแนะนำรายท่า'))+end+'</div>'
 }
 function recoverPage(){
- return '<div class="stack">'+recoveryCard()+card('การประเมินก่อนและหลังฝึก',go(2,'ไปหน้าฝึก'))+small('ปวดข้อใช้คะแนนสูงสุดก่อนหรือหลังฝึก เก็บคำเตือนรุนแรงจนกว่าจะประเมินซ้ำ · ด้านอื่นใช้ค่าหลังฝึกก่อน ถ้าว่างใช้ค่าก่อนฝึก · 1 ต่ำ ถึง 5 สูง ยกเว้น Session RPE 1–10')+
- (S.logs.length?table(['วันที่',...fields],S.logs.slice(-10).reverse().map(l=>[date(l.time),...fields.map((_,i)=>(l.pre[i]||'–')+' / '+(l.post[i]||'–'))])):warn('ยังไม่มีบันทึก ให้เช็กความพร้อมตอนเริ่มฝึกและก่อนจบ'))+
- line+'<h3>เช็กความพร้อมล่าสุด</h3>'+small('ข้อมูลปัจจุบันใช้ได้ 24 ชม. • ดู 3 วันที่รายงานใน 14 วัน • ล้า/ปวดกล้าม ≥7 หรือ เครียด ≥7/นอนหรือพร้อม ≤2 เป็นสัญญาณให้ทบทวน ไม่ใช้วินิจฉัย')+
- table(['วัน','ล้า','เจ็บ','พร้อม','นอน','เครียด'],S.p.checks.slice(-8).reverse().map(r=>[date(r.time),r.fatigue??'—',r.pain??'—',r.ready??'—',r.sleep??'—',r.stress??'—']))+
- '<p>ความล้าหลังฝึกครั้งเดียวอาจเป็นภาวะชั่วคราว เมื่อฟื้นไม่ทันหลายครั้งและแรงตกต่อเนื่องอาจต้องประเมินการฝึกหนักเกินกำลัง การวินิจฉัย Overtraining Syndrome ต้องประเมินระยะเวลาและหาสาเหตุอื่นร่วมด้วย</p>'+actions(go(1,'เลือกแผนลดโหลดหรือกลับมาฝึก')+go(9,'ปรับเกณฑ์'))+end+'</div>'
+ return '<div class="stack">'+recoveryCard()+card('เช็กความพร้อมล่าสุด',go(2,'หน้าฝึก',-1,'link'))+
+ (S.p.checks.length?table(['วัน','ล้า','เจ็บ','พร้อม','นอน','เครียด'],S.p.checks.slice(-8).reverse().map(r=>[date(r.time),r.fatigue??'—',r.pain??'—',r.ready??'—',r.sleep??'—',r.stress??'—']),'readinessTable')+small('ข้อมูลพร้อมฝึกใช้เมื่อกรอกครบและล่าสุดไม่เกิน 24 ชม.') :small('ยังไม่มีข้อมูลเช็กความพร้อม'))+
+ disclose('ประเมินก่อนและหลังฝึก',(S.logs.length?table(['วันที่',...fields],S.logs.slice(-10).reverse().map(l=>[date(l.time),...fields.map((_,i)=>(l.pre[i]||'–')+' / '+(l.post[i]||'–'))])):small('ยังไม่มีบันทึกก่อนหรือหลังฝึก'))+
+ small('ปวดข้อใช้คะแนนสูงสุดก่อนหรือหลังฝึก เก็บคำเตือนรุนแรงจนกว่าจะได้รับการประเมิน · ด้านอื่นใช้ค่าหลังฝึกก่อน ถ้าว่างใช้ค่าก่อนฝึก · 1 ต่ำ ถึง 5 สูง ยกเว้น Session RPE 1–10'))+
+ disclose('เกณฑ์และข้อจำกัด',small('ดู 3 วันที่รายงานใน 14 วัน • ล้า/ปวดกล้าม ≥7 หรือ เครียด ≥7/นอนหรือพร้อม ≤2 เป็นสัญญาณให้ทบทวน ไม่ใช้วินิจฉัย')+'<p>ความล้าหลังฝึกครั้งเดียวอาจเป็นภาวะชั่วคราว หากฟื้นไม่ทันหลายครั้งและแรงตกต่อเนื่องควรทบทวน การวินิจฉัย Overtraining Syndrome ต้องประเมินระยะเวลาและหาสาเหตุอื่นร่วมด้วย</p>'+go(9,'ปรับเกณฑ์',9,'link'))+
+ actions(go(1,'ปรับแผนลดโหลดหรือกลับมาฝึก',1,'link'))+end+'</div>'
 }
+
 const historySize=8
 let historyIndex=0
 function historyGo(i){historyIndex=i;render();window.scrollTo(0,0)}
@@ -832,31 +853,34 @@ function historyPage(){
   small('หน้า '+(historyIndex+1)+' / '+pages)+(historyIndex+1<pages?btn('เก่ากว่า','historyGo('+(historyIndex+1)+')'):''))
 
  return '<div class="stack">'+(act()?card('มีการฝึกค้าง',go(2,'ฝึกต่อ'))+esc(act().name)+end:'')+logFilters(results.length)+pager+(results.length?results.slice(from,until).map(({l,index})=>card(esc(l.name),pill(date(l.time)))+small(kind(l.c)+' · '+l.min+' นาที · '+recorded([l]).length+' เซตฝึก')+adherenceView([l])+ (l.review?small('ประเมินข้อซ้ำ '+date(l.review.time)+(l.review.score===1?' · รายงานว่าพร้อมกลับมาฝึก':' · ยังไม่พร้อม')):'')+
- l.xs.map(x=>`<details><summary>${db[x.id].name} · ${working(x).length} เซต ${x.skip?'(ข้ามส่วนที่เหลือ)':''}</summary>${table(['เซต',loadLabel(x.id),'ครั้ง','RPE / RIR','เป้า RPE','พัก (วิ.)'],x.sets.filter(s=>s.done).map(s=>[(s.warm?'วอร์ม':'ฝึก')+' '+setTag(s),s.kg,s.reps,(s.rpe||'–')+' / '+(s.rir===''?'–':s.rir),s.warm?'–':s.aim.rpe,restText(s)]))}${small(esc(x.note))}</details>`).join('')+
+ l.xs.map(x=>`<details><summary>${db[x.id].name} · ${working(x).length} เซต ${x.skip?'(ข้ามส่วนที่เหลือ)':''}</summary>${table(['เซต',loadLabel(x.id),'ครั้ง','RPE / RIR','เป้า RPE','พัก (วิ.)'],x.sets.filter(s=>s.done).map(s=>[(s.warm?'วอร์ม':'ฝึก')+' '+setTag(s),s.kg,s.reps,effortText(s),s.warm?'–':s.aim.rpe,restText(s)]))}${small(esc(x.note))}</details>`).join('')+
  actions(btn('แก้ไขบันทึก','editLog('+index+')','link',3)+btn('ลบรายการ','removeLog('+index+')','danger ghost',19))+end).reverse().join('')+pager:card(S.logs.length?'ไม่พบประวัติที่ตรงกัน':'ยังไม่มีประวัติ')+small(S.logs.length?'ลองเปลี่ยนคำค้นหรือวันที่':'การฝึกที่จบและบันทึกแล้วจะแสดงที่นี่')+go(2,'ฝึกวันนี้')+end)+'</div>'
 }
 function removeLog(i){removeEntry('logs',i)}
 let draft
 function editLog(i){
  draft=clone(S.logs[i])
- modal('แก้ไขประวัติ',inp('นาที',draft.min,'draft.min=+this.value',1,1440)+draft.xs.map((x,k)=>'<h3>'+db[x.id].name+'</h3>'+x.sets.map((s,j)=>{if(!s.done)return '';if(s.left!=null||s.outcome==='skipped')return small(setTag(s));let p='draft.xs['+k+'].sets['+j+']';return small(s.warm?'วอร์ม':'เซตฝึก')+'<div class="form compact">'+inp(loadLabel(x.id),s.kg,p+'.kg=+this.value',0,1500,.001)+inp('ครั้ง',s.reps,p+'.reps=+this.value',s.outcome==='failed'?0:1,500)+inp('RPE',s.rpe,`${p}.rpe=this.value===''?'':+this.value;${p}.rir=this.value===''?'':10-this.value`,1,10,.5,true)+inp('พัก (วิ.)',s.restMode==='unknown'?'':s.rest,'changeRest('+p+',+this.value)',0,86400,1,true)+'</div>'}).join('')+txt('หมายเหตุ',x.note,'draft.xs['+k+'].note=this.value')+line).join('')+btn('บันทึกการแก้ไข',`commitLog(${i})`,'primary'))
+ modal('แก้ไขประวัติ',inp('นาที',draft.min,'draft.min=+this.value',1,1440)+draft.xs.map((x,k)=>'<h3>'+db[x.id].name+'</h3>'+x.sets.map((s,j)=>{if(!s.done)return '';if(s.left!=null||s.outcome==='skipped')return small(setTag(s));let p='draft.xs['+k+'].sets['+j+']';return small(s.warm?'วอร์ม':'เซตฝึก')+'<div class="form compact">'+inp(loadLabel(x.id),s.kg,p+'.kg=+this.value',0,1500,.001)+inp('ครั้ง',s.reps,p+'.reps=+this.value',s.outcome==='failed'?0:1,500)+inp(s.effortSource==='rir'?'RIR เซต (รายงาน)':'RPE เซต (รายงาน/เดิม)',s.effortSource==='rir'?s.rir:s.rpe,`Object.assign(${p},effortFields('${s.effortSource==='rir'?'rir':'rpe'}',this.value===''?'':+this.value))`,s.effortSource==='rir'?0:1,s.effortSource==='rir'?9:10,.5,true)+inp('พัก (วิ.)',s.restMode==='unknown'?'':s.rest,'changeRest('+p+',+this.value)',0,86400,1,true)+'</div>'}).join('')+txt('หมายเหตุ',x.note,'draft.xs['+k+'].note=this.value')+line).join('')+btn('บันทึกการแก้ไข',`commitLog(${i})`,'primary'))
 }
 function evidence(){
- return '<div class="stack help">'+card('หลักฐานสนับสนุน')+small('ตรวจจากข้อมูลบรรณานุกรม บทคัดย่อ และข้อความที่เข้าถึงได้บางส่วน ทบทวนบางรายการ 15 ธันวาคม 2569 • เกณฑ์เฉพาะของแอปเป็นกฎเชิงปฏิบัติ ยังไม่ได้ตรวจสอบทางคลินิก')+
- [[32077380,'Nunes และคณะ • ลำดับท่าฝึก','การพัฒนาแรงมักเด่นในท่าที่ทำก่อน แอปจึงจัดท่าหลักก่อนท่าเสริม ลำดับนี้เป็นทางเลือกในการออกแบบ'],
+ return '<div class="stack help">'+card('หลักฐานสนับสนุน')+small('ทบทวน 18 ธันวาคม 2569 จากบรรณานุกรม บทคัดย่อ และข้อความที่เข้าถึงได้บางส่วน รวมตารางสมการ 1RM จากงาน LeSuer • เกณฑ์เฉพาะของแอปเป็นกฎเชิงปฏิบัติ ยังไม่ได้ตรวจสอบทางคลินิก')+
+ [[41843416,'ACSM (2026) · แนวทางหลักฉบับปัจจุบัน','ปริมาณฝึกที่สูงกว่าอาจให้ผลขนาดกล้ามเนื้อดีกว่าโดยเฉลี่ยในผู้ใหญ่สุขภาพดี แต่ 2 วัน / 4 เซตตรงของ Liftday เป็นเพียงเป้าจัดสรร ไม่ใช่ขั้นต่ำทางสรีรวิทยา'],
+ [32077380,'Nunes และคณะ • ลำดับท่าฝึก','การพัฒนาแรงมักเด่นในท่าที่ทำก่อน แอปจึงจัดท่าหลักก่อนท่าเสริม ลำดับนี้เป็นทางเลือกในการออกแบบ'],
  [33520457,'Larsen และคณะ • การปรับโหลดตามความพร้อม','RPE และ RIR ช่วยกำกับความหนักได้ ระดับเตือนความล้าและเพดานเพิ่มน้ำหนักในแอปเป็นเกณฑ์ใช้งาน ยังไม่ได้ผ่านการตรวจสอบทางคลินิก'],
  [34542869,'Halperin และคณะ • การประเมินครั้งที่เหลือ','RIR เป็นการประเมินของผู้ฝึก ความแม่นยำแตกต่างกัน ค่าที่แปลงจาก RPE เป็นเพียงค่าประมาณ'],
  [39205815,'Singer และคณะ • เวลาพัก','งานสังเคราะห์เปรียบเทียบช่วงพักกับการเพิ่มขนาดกล้ามเนื้อ ตัวจับเวลาให้ผู้ฝึกเพิ่มพักได้'],
  [34757594,'Schumann และคณะ • การฝึกร่วม','พิจารณาความล้าจากคาร์ดิโอร่วมกับเวท ระยะห่างที่เหมาะสมขึ้นกับเป้าหมาย'],
  [31797219,'Androulakis-Korakakis และคณะ • ปริมาณซ้อมต่ำ','ศึกษาแรงสูงสุดในชายที่ฝึกเวทมาก่อน ไม่ระบุปริมาณเหมาะสมรายบุคคล'],
  [34125411,'Iversen และคณะ • บททบทวนเชิงบรรยาย','แนวทางฝึกเมื่อเวลาจำกัด ไม่รับรองว่าแผนสั้นจะได้ผลเท่าแผนยาว'],
- [41843416,'ACSM (2026) · ข้อเสนอแนะจากการทบทวนงานสังเคราะห์','ในผู้ใหญ่สุขภาพดี โหลดสูงสนับสนุนความแข็งแรง ปริมาณมากขึ้นอาจช่วยเพิ่มขนาดกล้ามเนื้อ ค่าเฉลี่ยของกลุ่มใช้ระบุปริมาณขั้นต่ำรายคนไม่ได้'],
  [41343037,'Pelland และคณะ (2026) · การวิเคราะห์อภิมานถดถอย','การนับเซตรองครึ่งเซตให้แบบจำลองที่เหมาะสมในการเปรียบเทียบนี้ เป็นวิธีติดตามโดยประมาณและไม่ได้รับรองการจัดกล้ามเนื้อรายท่าของแอป'],
  [38970765,'Robinson และคณะ (2024) · การวิเคราะห์อภิมานถดถอย','การฝึกใกล้หมดแรงสัมพันธ์กับผลเพิ่มขนาดกล้ามเนื้อ ความสัมพันธ์กับแรงไม่ชัดเท่ากัน ใช้ RIR ที่ประมาณจากโปรแกรม จึงระบุจุดเหมาะสมเฉพาะคนไม่ได้'],
  [11828249,'ACSM (2002) · แนวทางเดิมเรื่องการเพิ่มภาระ','แนวทางเดิมเสนอเพิ่ม 2–10% เมื่อทำเกินจำนวนเป้าหมายได้ 1–2 ครั้ง เพดานแยกท่า ขั้นน้ำหนัก เกณฑ์ฟื้นตัว และช่วงแรงคงที่ในแอปเป็นกฎใช้งานที่ปรับได้'],
  [37414459,'Currier และคณะ (2023) · การทบทวนอย่างเป็นระบบและวิเคราะห์อภิมานเครือข่าย','หลายรูปแบบช่วยเพิ่มแรงและขนาดกล้ามในผู้ใหญ่สุขภาพดี โหลดสูงมีข้อได้เปรียบด้านแรง ผลเฉลี่ยไม่ได้ระบุจำนวนเซตขั้นต่ำรายบุคคล'],
  [36199287,'Plotkin และคณะ (2022) · การทดลองเปรียบเทียบ','การเพิ่มครั้งหรือเพิ่มน้ำหนักเป็นทางเลือกในการเพิ่มภาระ การทดลองระยะสั้นในท่าช่วงล่างไม่ยืนยันกฎปรับน้ำหนักทุกท่า'],
  [16937972,'Reynolds และคณะ (2006) · ศึกษาสมการทำนาย','การทำนายจากจำนวนครั้งขึ้นกับท่าและช่วงครั้ง ศึกษา Bench Press และ Leg Press สมการในงานนี้ต่างจาก Epley ในแอป'],
+ [39593452,'Deltoid EMG systematic review','ท่ากางไหล่กระตุ้นไหล่ข้างได้ แต่ EMG ไม่พิสูจน์การโตหรือความเทียบเท่าท่า'],
+ [31230110,'Kubo และคณะ · ความลึก Squat','ความลึกอาจเปลี่ยนผลต่อกล้ามก้น จึงไม่ถือการนับเซตเป็นค่าตายตัว'],
+ [26049792,'Zourdos และคณะ · RIR-specific RPE','RPE เซตเฉพาะการฝึกเวทต่างจาก Session RPE; ค่าที่แปลงเมื่อใกล้หมดแรงเป็นค่าประมาณ'],
  [23247672,'Meeusen และคณะ (2013) · ฉันทามติร่วม ECSS และ ACSM','การแยกภาวะฝึกหนักเกินกำลังต้องดูการฟื้นตัวและปัจจัยร่วม ยังใช้คะแนนเดียววินิจฉัยไม่ได้']].map(([id,t,b])=>`<p><a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noreferrer">${t}</a></p><p>${b}</p>`).join(line)+end+
  card('อ่านข้อมูลใน Liftday')+'<p><b>บันทึกจริง</b> น้ำหนัก ครั้ง RPE เวลา และความรู้สึกที่กรอกเอง</p><p><b>ค่าประมาณ</b> แรงสูงสุด การฟื้นตัว ความใกล้เคียงของท่าและเวลาที่ใช้เป็นกฎช่วยวางแผน เวลาเผื่อวอร์มทั่วไป '+S.p.base+' นาที เตรียมและเปลี่ยนท่าละ '+S.p.setup+' วินาที วอร์มเซตละ '+S.p.warmTime+' วินาทีรวมพัก เซตฝึกอย่างน้อย '+S.p.setTime+' วินาทีหรือ '+S.p.repTime+' วินาทีต่อครั้ง รวมพักระหว่างเซต</p><p><b>ยังต้องประเมิน</b> ปริมาณฝึกที่เหมาะสม ผลของแต่ละท่าและความสามารถในการฟื้นตัวของคุณ</p><p>เกณฑ์เชิงตัวเลขและการจัดท่าทดแทนเป็นแนวทางใช้งาน ไม่ใช่ผลประเมินทางคลินิก เปลี่ยนในตั้งค่าและตัวแก้ไขแผนได้</p>'+end+'</div>'
 }
@@ -875,21 +899,20 @@ async function notify(on){
 }
 function settings(){
  const p=S.p,choose=(t,k,list,num=false)=>sel(t,p[k],list,`pref('${k}',${num?'+':''}this.value)`),num=(t,k,min,max,step=1)=>inp(t,p[k],`pref('${k}',+this.value)`,min,max,step)
- return '<div class="stack">'+card('อุปกรณ์ที่มี')+equipmentChecks()+end+(window.LiftPwa?.tile('settings')||'')+card('เป้าหมายและรูปแบบการฝึก',pill('Liftday 3.4.0 preview'))+
- '<p>เลือกโปรแกรมและยืนยันแผน กดเริ่มฝึก กรอก กก. และครั้ง แล้วติ๊กทีละเซต เมื่อฝึกเสร็จกดจบและบันทึก กรณีหยุดกลางคันให้กลับมาฝึกต่อจากหน้าเดิม</p>'+small('การตั้งค่าถูกบันทึกอัตโนมัติ ค่าเริ่มต้นใหม่มีผลเมื่อสร้างหรือคืนแผน ระดับเริ่มต้นจำกัดเป้า RPE อัตโนมัติที่ 8 เป้ารักษาระดับจะลดเหลือไม่เกิน 3 ท่าต่อวัน กรอบข้อจำกัดอุปกรณ์และท่าที่งดมีผลทันที')+
+ return '<div class="stack settingsStack">'+card('เป้าหมายและรูปแบบการฝึก')+
  '<div class="form">'+choose('เป้าหมาย','goal',['เพิ่มกล้ามเนื้อ','พัฒนาแรง','รักษาระดับ'])+choose('ประสบการณ์','level',['เริ่มต้น','ปานกลาง','มีประสบการณ์'])+choose('กล้ามเนื้อเน้น','focus',[...muscles.slice(0,13).map((m,i)=>[i,m]),[13,'ไม่เน้น']],true)+choose('โครงสร้างเซต','style',['Straight Sets','Top Set + Back-off'])+'</div>'+small('ค่ากล้ามเนื้อเน้นจะใช้เมื่อสร้างและยืนยันแผนใหม่')+(p.focusMigration?warn(esc(p.focusMigration)):'')+'<details><summary>น้ำหนัก ความหนัก และเวลาพัก</summary><div class="form">'+num('ขั้นท่าหลายข้อ (กก.)','step',.001,100,.001)+num('ขั้นท่าแยกกล้าม (กก.)','smallStep',.001,100,.001)+num('เพดานหลายข้อ (แนะนำเพิ่มสูงสุด 5%)','limitPct',1,10,.5)+num('เพดานแยกกล้าม (แนะนำเพิ่มสูงสุด 5%)','isoLimit',1,10,.5)+num('ช่วงแรงคงที่ (%)','band',.5,5,.5)+num('เป้าหมาย RPE','rpe',5,10,.5)+num('พักทั่วไป (วิ.)','rest',45,300)+num('พักท่าหนัก (วิ.)','heavy',120,360)+num('ลดโหลด Back-off (%)','drop',1,40)+'</div>'+
- small('ตั้งขั้นเฉพาะท่าได้ในคลังท่าหรือหน้าแก้โปรแกรม กรอกตามน้ำหนักอุปกรณ์ที่มีจริง ใช้หน่วยเดียวกันทุกครั้ง เช่น ต่อดัมเบลหนึ่งข้าง · เปอร์เซ็นต์เป็นกฎของแอปที่ปรับได้')+'</details>'+end+card('ข้อจำกัดและท่าที่งด')+txt('ข้อจำกัดการเคลื่อนไหว',p.limit,"pref('limit',this.value)")+txt('ประวัติการบาดเจ็บที่ต้องการบันทึก',p.injury,"pref('injury',this.value)")+
+ small('ตั้งขั้นเฉพาะท่าได้ในคลังท่าหรือหน้าแก้โปรแกรม กรอกตามน้ำหนักอุปกรณ์ที่มีจริง ใช้หน่วยเดียวกันทุกครั้ง เช่น ต่อดัมเบลหนึ่งข้าง · เปอร์เซ็นต์เป็นกฎของแอปที่ปรับได้')+'</details>'+end+card('อุปกรณ์ที่มี')+equipmentChecks()+small('ข้อจำกัดอุปกรณ์มีผลทันที')+end+card('ข้อจำกัดและท่าที่งด')+txt('ข้อจำกัดการเคลื่อนไหว',p.limit,"pref('limit',this.value)")+txt('ประวัติการบาดเจ็บที่ต้องการบันทึก',p.injury,"pref('injury',this.value)")+
  small('ข้อความใช้เตือนตอนฝึก เลือกบริเวณด้านล่างเพื่อกรองท่าโดยตรง')+
  '<h3>งดท่าที่เกี่ยวข้องกับ</h3><div class="row">'+['ไหล่','ศอก','หลัง','เข่า','สะโพก','ข้อเท้า'].map(t=>check(t,p.avoid.includes(t),`toggle('avoid','${t}',this.checked)`)).join('')+'</div>'+actions(go(4,'เลือกท่าโปรดและท่าที่งด')+go(1,'จัดแผนใหม่'))+end+
  card('เกณฑ์ใช้งานโดยประมาณ')+'<div class="form">'+num('RPE เซตหนักขั้นต่ำ','hard',5,10,.5)+num('หยุดกี่วันให้เตือน','daysOff',3,90)+num('ดูภาระเก่า (ชม.)','recent',12,168)+num('ค่าน้ำหนักเซตรองในสถิติ','factor',0,1,.1)+'</div>'+small('ค่าน้ำหนักเซตรองใช้คำนวณสถิติเท่านั้น')+'<details><summary>ขั้นสูง • วิธีประเมินเวลาฝึก</summary><div class="form">'+num('เวลาเผื่อ (นาที)','buffer',3,10)+num('วอร์มทั่วไป (นาที)','base',1,15)+num('เตรียมท่า (วิ.)','setup',15,240)+num('วอร์มรวมพัก/เซต (วิ.)','warmTime',30,240)+num('เซตฝึกขั้นต่ำ (วิ.)','setTime',15,120)+num('ต่อครั้ง (วิ.)','repTime',1,10)+'</div></details>'+end+
  card('หน้าจอและเวลาพัก')+check('ธีมมืด',p.dark,'toggleDark()')+check('เสียงเตือน',p.sound,"pref('sound',this.checked);primeAudio()")+check('สั่นเมื่อรองรับ',p.vibrate,"pref('vibrate',this.checked)")+check('แจ้งเตือนผ่านเบราว์เซอร์',p.notify,'notify(this.checked)')+small('หยุดนับและเริ่มใหม่มีผลต่อเวลาที่เหลือเท่านั้น เวลาพักจริงนับถึงตอนกดจบพัก · อาจแจ้งช้าเมื่อแท็บพักหรือปิดหน้าจอ เวลาอิงนาฬิกาเครื่อง หากเลยกำหนดเกิน 1 นาทีจะแสดงเฉพาะสถานะบนจอ · ไม่รับประกันการแจ้งเมื่อปิดเว็บ')+end+
  card('สำรองและกู้คืนข้อมูล')+'<p>ข้อมูลเก็บในเบราว์เซอร์นี้ ไม่ซิงก์ข้ามเครื่อง หากล้างข้อมูลเว็บไซต์หรือปิดโหมดส่วนตัวอาจสูญหาย ส่งออก JSON เป็นระยะและเก็บในที่ปลอดภัย</p>'+actions(btn('สำรอง JSON',"downloadFile(false)",'primary')+btn('ส่งออก CSV','downloadFile(true)'))+
- '<p>ไฟล์ JSON ไม่เข้ารหัส เก็บในที่ปลอดภัย • JSON เก็บทั้งแผน ประวัติ และการฝึกค้าง ส่วน CSV สำหรับอ่านรายเซตที่จบแล้ว</p><label>กู้คืนจากไฟล์ JSON<input type="file" accept=".json,application/json" onchange="restore(this.files[0]);this.value=\'\'"></label>'+end+'</div>'
+ '<p>ไฟล์ JSON ไม่เข้ารหัส เก็บในที่ปลอดภัย • JSON เก็บทั้งแผน ประวัติ และการฝึกค้าง ส่วน CSV สำหรับอ่านรายเซตที่จบแล้ว</p><label>กู้คืนจากไฟล์ JSON<input type="file" accept=".json,application/json" onchange="restore(this.files[0]);this.value=\'\'"></label>'+end+(window.LiftPwa?.tile('settings')||'')+disclose('วิธีใช้และเวอร์ชัน',small('Liftday 3.5.1 Preview • เลือกโปรแกรมและยืนยันแผน กรอกน้ำหนักและครั้ง บันทึกแต่ละเซต แล้วจบการฝึก หากหยุดกลางคัน กลับมาฝึกต่อจากหน้าเดิม')+small('การตั้งค่าบันทึกอัตโนมัติ ค่าเริ่มต้นใหม่มีผลเมื่อสร้างหรือคืนแผน ระดับเริ่มต้นจำกัดเป้า RPE ที่ 8 เป้ารักษาระดับไม่เกิน 3 ท่าต่อวัน')+go(8,'หลักฐานวิชาการ',8,'link'))+'</div>'
 }
 
 function csvData(){
- const rows=[['เวลาเริ่ม ISO','โปรแกรม','ชุดฝึก','นาที','ท่า','เซต','ประเภท','กก.','ครั้ง','RPE','RIR','RPE เป้า','RIR เป้า','พัก (วินาที)','ที่มาเวลาพัก','หมายเหตุ','ความหมายของน้ำหนัก','ผล','วิธีนับ','ซ้าย','ขวา','กก. × ครั้ง']]
- for(let l of S.logs)for(let x of l.xs)x.sets.forEach((s,i)=>{if(s.done)rows.push([new Date(l.time).toISOString(),kind(l.c),l.name,l.min,db[x.id].name,i+1,s.warm?'วอร์ม':'ฝึก',s.kg,s.reps,s.rpe,s.rir,s.warm?'':s.aim.rpe,s.warm?'':10-s.aim.rpe,s.warm||s.restMode==='unknown'?'':s.rest,s.warm?'':s.restMode||'legacy',x.note,db[x.id].eq===1?'ดัมเบลตามที่กรอก':loadLabel(x.id),s.outcome||'completed',s.convention||'legacy',s.left??'',s.right??'',volume({...s,id:x.id})])})
+ const rows=[['เวลาเริ่ม ISO','โปรแกรม','ชุดฝึก','นาที','ท่า','เซต','ประเภท','กก.','ครั้ง','RPE','RIR','ความหนักที่กรอก (RPE/RIR)','ค่าดิบที่กรอก','RPE เป้า','RIR เป้า','พัก (วินาที)','ที่มาเวลาพัก','หมายเหตุ','ความหมายของน้ำหนัก','ผล','วิธีนับ','ซ้าย','ขวา','กก. × ครั้ง']]
+ for(let l of S.logs)for(let x of l.xs)x.sets.forEach((s,i)=>{if(s.done)rows.push([new Date(l.time).toISOString(),kind(l.c),l.name,l.min,db[x.id].name,i+1,s.warm?'วอร์ม':'ฝึก',s.kg,s.reps,s.rpe,s.rir,s.effortSource??'legacy',s.effortRaw??'',s.warm?'':s.aim.rpe,s.warm?'':10-s.aim.rpe,s.warm||s.restMode==='unknown'?'':s.rest,s.warm?'':s.restMode||'legacy',x.note,db[x.id].eq===1?'ดัมเบลตามที่กรอก':loadLabel(x.id),s.outcome||'completed',s.convention||'legacy',s.left??'',s.right??'',volume({...s,id:x.id})])})
  return '\ufeff'+rows.map(row=>row.map(v=>'"'+(/^\s*[=+@\-\t\r]/.test(String(v))?"'":"")+String(v).replaceAll('"','""')+'"').join(',')).join('\r\n')
 }
 function downloadFile(csv){
@@ -928,7 +951,8 @@ function validate(z){
      if(s.done||s.reps!=='')num(s.reps,['failed','skipped'].includes(s.outcome)?0:1,500)
      if(s.rpe!=='')num(s.rpe,1,10,false)
      if(s.rir!=='')num(s.rir,0,9,false)
-     ok((s.rpe===''&&s.rir==='')||(s.rpe!==''&&s.rir!==''&&s.rpe+s.rir===10&&Number.isInteger(s.rpe*2)))
+     if(s.effortRaw!==undefined){ok(['rpe','rir'].includes(s.effortSource));if(s.effortRaw!==null){num(s.effortRaw,s.effortSource==='rpe'?1:0,s.effortSource==='rpe'?10:9,false);ok(Number.isInteger(s.effortRaw*2))}const e=effortFields(s.effortSource,s.effortRaw);ok(s.rpe===e.rpe&&s.rir===e.rir)}
+     else ok((s.rpe===''&&s.rir==='')||(s.rpe!==''&&s.rir!==''&&s.rpe+s.rir===10&&Number.isInteger(s.rpe*2)))
      if(s.restMode!==undefined)ok(['manual','unknown','pending','measured'].includes(s.restMode))
     }
    }
@@ -952,6 +976,7 @@ function validate(z){
  for(let [k,a,b] of [['step',.001,100],['window',2,10],['low',1,2],['high',3,5],['daysOff',3,90],['heavy',120,360],['rest',45,300],['hard',5,10],['rpe',5,10],['drop',1,40],['focus',0,13],['recent',12,168],['minimum',3,8],['mild',2,6],['accum',2,8],['streak',2,10],['base',1,15],['setup',15,240],['warmTime',30,240],['setTime',15,120],['repTime',1,10]])num(z.p[k],a,b,!['step','hard','rpe'].includes(k))
  num(z.p.smallStep,.001,100,false);num(z.p.limitPct,1,10,false);num(z.p.isoLimit,1,10,false);num(z.p.band,.5,5,false)
  ok(z.p.streak<=z.p.window&&z.p.accum>=z.p.mild)
+ if(z.p.medicalReview!==null){const g=z.p.medicalReview;ok(g&&['urgent','injury'].includes(g.kind));num(g.at);if(g.clearedAt!==null){num(g.clearedAt,g.at);ok(g.reportedProfessionalAssessment===true)}}
  for(let l of z.logs.concat(z.active?[z.active]:[])){
   configOk(l.c);num(l.time);day(l,true)
   if(l.peakPain!==undefined)num(l.peakPain,1,5)
@@ -1040,27 +1065,28 @@ function compactSession(){
  }
  const sets=x.sets.map((t,k)=>btn((t.done?icon(15):'')+(t.warm?'วอร์ม '+(k+1):(t.done?'':'เซต ')+(k+1-x.w)),`handset.set=${k};render()`,(j===k?'primary':t.done?'positive':''),-1,(t.warm?'วอร์ม '+(k+1):'เซตฝึก '+(k+1-x.w))+(t.done?' ทำแล้ว':''))).join('')
  const complete=working(x).length>=x.n
+ const previous=prev?working(prev).at(-1):null
  return `<div class="stack gym">
  ${card('', '', 'liveHead')}<div class="between"><strong>${esc(l.name)}</strong><b>${done} / ${plannedSets} เซต</b></div>
  <div class="bar"><i style="width:${percent(done,plannedSets)}"></i></div><div class="between"><small id="elapsed"></small>${btn('เช็กความพร้อม',"assessSheet('pre')",'link',6)}</div>
- <div id="liveAdvice">${status>=2?warn(reason):''}</div>
+ <div id="liveAdvice">${status>=2?warn(reason):''}</div><div class="timeNote">${checkTime()}</div>
  ${S.p.injury||S.p.limit?warn(esc(S.p.injury+' '+S.p.limit)):''}${end}
  ${card('','','liftForm')}
  <div class="between">${btn('ท่า '+(i+1)+' / '+l.xs.length+' · เลือกท่า','moveSheet()','link',23)}${btn('จัดการ',`setSheet(${i},${j})`,'ghost',17)}</div>
  ${exercise(x.id,'เป้า '+x.n+' × '+range(x)+' · พัก '+duration(x.rest))}
  ${x.skip?actions(btn('กลับมาฝึกท่านี้','skipMove('+i+')')):`
  <div class="setTabs" aria-label="เลือกเซต">${sets}</div>
- <div class="between"><strong>${s.warm?'วอร์ม '+(j+1):'เซต '+(j+1-x.w)}</strong>${small(s.warm?'ไม่นับในเซตฝึก':range(s.aim)+' ครั้ง · RPE '+s.aim.rpe+' / RIR '+(10-s.aim.rpe))}</div>
+ <div class="between"><strong>${s.warm?'วอร์ม '+(j+1):'เซต '+(j+1-x.w)}</strong>${small(s.warm?'ไม่นับในเซตฝึก':range(s.aim)+' ครั้ง · RPE '+s.aim.rpe+' / RIR ≈ '+targetRirText(s.aim.rpe))}</div>
  ${x.kg!==''?small('น้ำหนักเริ่มต้น '+x.kg+' กก.') :''}
  ${x.top&&directLoad(x.id)?small('เซตแรกตามแผน จากนั้นลด '+S.p.drop+'%'+backText(x)):''}
- ${prev?small('ครั้งก่อน '+historyText(prev)):''}
- ${loadHint(x.id)}<div class="recordGrid ${s.done?'logged':''}">${field(loadLabel(x.id),'kg',0,1500,.001)+field('จำนวนครั้ง','reps',1,500)+field('RPE','rpe',1,10,.5)+field('RIR','rir',0,9,.5)}</div>
- ${s.done?small(setTag(s)):btn('แยกข้าง / ผลเซต',`adjustSet(${i},${j})`,'link')}
+ ${prev?disclose('ครั้งก่อน'+(previous?' · '+previous.kg+' กก. × '+previous.reps+' ครั้ง':''),small(historyText(prev)),'previousSets'):''}
+ ${d.eq===1?small('ดัมเบล: กก. รวมที่ยกต่อครั้ง'):(x.id==='ap'?small('แรงช่วยมากขึ้น = เบาลง'):d.eq===4?small('ไม่ถ่วงน้ำหนัก กรอก 0 กก.'):'')}<div class="recordGrid ${s.done?'logged':''}">${field(loadLabel(x.id),'kg',0,1500,.001)+field('จำนวนครั้ง','reps',1,500)+field('RPE เซต','rpe',1,10,.5)+field('RIR','rir',0,9,.5)}</div>
+ <div class="effortRow"><small id="effortStatus">${effortText(s)==='ไม่ระบุ'?'กรอก RPE หรือ RIR (ไม่บังคับ)':effortText(s)}</small>${s.done?small(setTag(s)):btn('ผลเซต / แยกข้าง',`adjustSet(${i},${j})`,'link')}</div>
  ${s.done?small((s.warm?'วอร์มแล้ว':'<span id="rest'+i+'-'+j+'">'+restText(s)+'</span>')+' · แก้ตัวเลขได้ บันทึกอัตโนมัติ'):''}
  ${s.done?btn('ยกเลิกเครื่องหมายเสร็จ',`finishSet(${i},${j})`,'ghost undoSet'):`<div class="recordButtons">${same?btn('ใช้ค่าเดิม',`fillPrior(${i},${j})`,'',-1,'คัดลอกน้ำหนักและครั้งจากเซตก่อน'):''}${btn(s.warm?'บันทึกวอร์ม':'บันทึกเซต',`finishSet(${i},${j})`,'primary',15)}</div>`}
- <details class="moveNote"><summary>คำแนะนำและหมายเหตุ</summary>${small('วอร์มทั่วไป '+S.p.base+' นาที · ว คือเซตวอร์ม · สำหรับน้ำหนักตัวกรอก 0 กก. กดจบพักก่อนเริ่มเซตต่อไป') }<small class="liveRule" data-move="${i}">${status===1?recommend(x,l.c)[0]:reason}</small>${txt('หมายเหตุท่าฝึก',x.note,`act().xs[${i}].note=this.value;saveLive()`)}</details>`}
+ <details class="moveNote"><summary>คำแนะนำ / หน่วยน้ำหนัก / หมายเหตุ</summary>${loadHint(x.id)}${small('RPE เซต หรือ RIR เป็นค่ารายงาน • RIR ≥4 ไม่แปลงเป็น RPE ที่แม่นยำ')}${small('วอร์มทั่วไป '+S.p.base+' นาที · ว คือเซตวอร์ม · สำหรับน้ำหนักตัวกรอก 0 กก. กดจบพักก่อนเริ่มเซตต่อไป') }<small class="liveRule" data-move="${i}">${status===1?recommend(x,l.c)[0]:reason}</small>${txt('หมายเหตุท่าฝึก',x.note,`act().xs[${i}].note=this.value;saveLive()`)}</details>`}
  <div class="recordButtons">${other>=0?btn('ท่าถัดไป','goMove('+other+')',complete||x.skip?'primary':''):''}${btn('สรุปและจบฝึก',"assessSheet('post')",other<0?'primary':'')}</div>
- ${end}</div>`
+ ${disclose('เครื่องมือฝึก',controls(),'utilityDisclosure')}${end}</div>`
 }
 function moveInput(event,input){
  if(event.key!=='Enter')return
@@ -1123,16 +1149,7 @@ function phoneLayout(){
    node.append(wrap)
   })
  }
- if(page===2&&!act()){
-  const list=[...view.querySelectorAll('.entry')]
-  if(list.length){
-   const fold=document.createElement('details')
-   fold.innerHTML='<summary>คำแนะนำรายท่า ('+list.length+')</summary>'
-   const head=list[0].previousElementSibling
-   if(head?.tagName==='H2')head.remove()
-   list[0].before(fold);fold.append(...list)
-  }
- }
+
 }
 function setupPhone(){
  const media=window.matchMedia?.('(max-width: 750px)')
