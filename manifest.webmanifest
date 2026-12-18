@@ -17,25 +17,25 @@
   ],
   "icons": [
     {
-      "src": "icon192.png?v=340",
+      "src": "icon192.png?v=351",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "icon512.png?v=340",
+      "src": "icon512.png?v=351",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "maskable512.png?v=340",
+      "src": "maskable512.png?v=351",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "icon.svg?v=340",
+      "src": "icon.svg?v=351",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
