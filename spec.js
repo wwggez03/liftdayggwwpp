@@ -30,7 +30,7 @@ assert.equal(estimate('Epley',100,5,2).toFixed(2),'123.33')
 assert.equal(feasible(estimate('Epley',100,5)*.8,20,2.5),92.5)
 for(const [row,n] of [[{kg:60,reps:10},600],[{kg:20,reps:10,implements:2},400],[{kg:20,left:10,right:10},400],[{kg:20,left:10,right:8},360],[{kg:60,reps:4,outcome:'failed'},240]])assert.equal(volume(row),n)
 console.log('PASS 7 formula displays, domain, scaling, VL')
-const now=Date.now(),ready={time:now,id:uid(),pain:0,fatigue:2,ready:4,recovered:4,stress:2,sleep:4,doms:2}
+const now=Date.now(),ready={time:now,id:uid(),pain:0,fatigue:2,ready:4,recovered:null,stress:null,sleep:null,doms:null}
 const bad={...ready,fatigue:8,stress:7}
 assert.equal(assess([])[0],0);assert.equal(assess([ready])[0],1)
 assert.equal(assess([{...ready,fatigue:8}])[0],2)

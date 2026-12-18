@@ -21,11 +21,7 @@ function openCheck(){
  actions(btn('บันทึกผล','commitCheck()','primary')+btn('ปิด','dlg.close()'))+small('กรณีฉุกเฉินให้หยุดฝึกและโทร 1669'))
 }
 function commitCheck(){
- if(readOnly)return
- if(dlg.querySelector(':invalid')){
-  if($('#urgent').checked||$('#unsafe').checked){latchMedical(S.p,$('#urgent').checked?'urgent':'injury');if(act()){act().hurt=true;stopTimer()}save();return alert(medicalText(medicalGate(S.p))+' • ตรวจช่วงคะแนนที่กรอกก่อนบันทึกข้อมูลอื่น')}
-  return alert('ตรวจช่วงคะแนน')
- }
+ if(dlg.querySelector(':invalid'))return alert('ตรวจช่วงคะแนน')
  const p=S.p,r={id:uid(),time:Date.now(),note:$('#symptom').value,severe:dlg.querySelector('input[type=checkbox]').checked,emergency:$('#urgent').checked,unsafe:$('#unsafe').checked}
  for(const k of ['fatigue','doms','stress','pain','sleep','ready','recovered'])r[k]=readN(k)
  const last=S.logs.at(-1)
@@ -33,132 +29,52 @@ function commitCheck(){
   const h=historyFor(x.id,S.logs)
   return h.at(-1)===x&&comparePerformance(h.at(-2),x)===-1
  })
- registerReadiness(p,r)
- if(p.hold&&act()&&p.hold!=='reduce'){act().hurt=true;stopTimer()}
- if(canReleaseHold(p)&&confirm('ข้อมูลประเมินความล้าหรืออาการทั่วไปครบและไม่มีสัญญาณเตือนอย่างน้อย 2 วัน • ยืนยันปลดการจำกัดภาระทั่วไป? หากยังมีอาการผิดปกติให้คงคำเตือน'))p.hold=''
+ p.checks.push(r)
+ const state=assess(p.checks)
+ const hold=r.emergency?'stop':r.unsafe||r.pain>0?'pain':state[0]===4?'rest':state[0]===3?'reduce':''
+ const priorities=['','reduce','rest','pain','stop']
+ if(hold&&priorities.indexOf(hold)>=priorities.indexOf(p.hold)){p.hold=hold;p.since=r.time}
+ if(p.hold){
+  if(act()&&hold!=='reduce'){act().hurt=true;stopTimer()}
+  const good=new Set(p.checks.filter(x=>x.time>p.since&&assess([x],null,x.time)[0]===1&&!x.unsafe).map(x=>dayKey(x.time)))
+  if(!hold&&state[0]===1&&good.size>=2&&confirm('ประเมินแล้วว่าอาการคลี่คลายและกลับมาฝึกได้ ยืนยันเริ่มเบา ๆ ?'))p.hold=''
+ }
  if(!save())return
- dlg.close();render();alert(medicalGate(p)?medicalText(medicalGate(p)):assess(p.checks,p.hold)[1]+(p.hold?' • ประเมินซ้ำก่อนปลดคำเตือนทั่วไป':''))
-}
-function medicalReviewForm(){
- const g=medicalGate(S.p);if(!g)return
- modal('ต้องได้รับการประเมินก่อนกลับมาฝึก',warn(medicalText(g))+small('เหตุการณ์ '+date(g.at)+' • การรายงานตนเองว่าไม่มีอาการไม่เพียงพอ')+
- '<label class="check"><input type="checkbox" id="professionalReviewed">ฉันได้รับการประเมินจากบุคลากรทางการแพทย์แล้ว และได้รับคำแนะนำว่าเริ่มกลับมาฝึกได้ตามข้อจำกัดของผู้เชี่ยวชาญ</label>'+
- small('บันทึกนี้เป็นคำยืนยันของผู้ใช้ ไม่ใช่การตรวจหรือรับรองโดยแอป กรุณาเช็กความพร้อมล่าสุดให้ครบทุกด้านก่อนบันทึก')+
- actions(btn('เช็กความพร้อม','openCheck()')+btn('บันทึกผลประเมินจากผู้เชี่ยวชาญ','commitMedicalReview()','primary')))
-}
-function commitMedicalReview(){
- if(readOnly||!medicalGate(S.p)||!$('#professionalReviewed').checked)return alert('ยังไม่ได้ยืนยันผลประเมินจากบุคลากรทางการแพทย์')
- if(!confirm('บันทึกเฉพาะเมื่อได้รับการประเมินและอนุญาตให้กลับมาฝึกจริง ระบบจะไม่รับรองความปลอดภัยแทนผู้เชี่ยวชาญ'))return
- const before=clone(S)
- if(!recordMedicalReview(S.p))return alert('ต้องเช็กความพร้อมครบทุกด้านล่าสุดหลังเหตุการณ์ และไม่มีสัญญาณอาการผิดปกติ')
- const now=Date.now()
- for(const l of S.logs)if(joint(l)>=4&&!l.review?.professionalReported)l.review={score:1,peak:joint(l),time:now,professionalReported:true}
- if(S.painEvent&&joint(S.painEvent)>=4)delete S.painEvent
- if(!save()){S=before;return}
- dlg.close();render();toast('บันทึกการรายงานผลประเมินแล้ว • เริ่มจากแผนลดภาระและปฏิบัติตามข้อจำกัดของผู้เชี่ยวชาญ')
-}
-const stepFields=['label','run','walk','rounds','min','sessions','gapHours','maxRpe','pace']
-const stepSignature=r=>JSON.stringify(stepFields.map(k=>r[k]??null))
-function upgradeCardioStep(r){
- if(!r)return
- r.id??='c25k-legacy';r.version??=1;r.sessions??=1;r.gapHours??=24;r.maxRpe??=null;r.pace??=''
-}
-function cardioIncrease(old,r){
- if(!old)return false
- return r.run*r.rounds>old.run*old.rounds||r.run>old.run||r.min>old.min||r.rounds>old.rounds||r.walk<old.walk||
- (r.run/(r.run+r.walk)>old.run/(old.run+old.walk))||r.gapHours<old.gapHours||r.sessions<old.sessions||(old.maxRpe!=null&&(r.maxRpe==null||r.maxRpe>old.maxRpe))||r.pace!==old.pace
-}
-const matchStep=(a,r)=>a.stepId===r.id&&a.stepVersion===r.version&&a.run===r.run&&a.walk===r.walk&&a.rounds===r.rounds
-function cardioStepProgress(r,logs,now=Date.now()){
- const matched=logs.filter(a=>matchStep(a,r)&&a.time<=now).sort((a,b)=>a.time-b.time)
- const last=matched.at(-1)
- const qualified=matched.filter(a=>a.complete&&a.min>=r.min&&a.intensityFollowed===true&&Number.isFinite(a.rpe)&&(r.maxRpe==null||a.rpe<=r.maxRpe)&&!a.urgent&&!a.afterUrgent&&a.symptoms==='none'&&a.afterSymptoms==='none'&&a.recoveredNext===true&&Number.isFinite(a.afterAt)&&a.afterAt<=now&&a.afterAt>a.time&&dayKey(a.afterAt)!==dayKey(a.time))
- const n=new Set(qualified.map(a=>dayKey(a.time))).size
- return {n,required:r.sessions,last,qualified,ready:n>=r.sessions&&!!last&&qualified.includes(last)}
-}
-function cardioAdvanceReason(old,r,logs,p,now=Date.now()){
- if(!cardioIncrease(old,r))return ''
- if(medicalGate(p))return 'ต้องได้รับการประเมินจากผู้เชี่ยวชาญก่อนกลับไปฝึก'
- if(assess(p.checks,p.hold,now)[0]!==1)return 'ยังไม่มีข้อมูลความพร้อมล่าสุดครบ หรือมีสัญญาณเตือน'
- const progress=cardioStepProgress(old,logs,now)
- if(!progress.ready)return 'ยังไม่มีประวัติช่วงเดิมฉบับเดียวกันครบจำนวนวันที่กำหนด พร้อม RPE อาการระหว่างวิ่ง และการติดตามวันถัดไป'
- const recent=logs.filter(a=>a.time<=now).sort((a,b)=>a.time-b.time).at(-1)
- if(recent&&now-recent.time<old.gapHours*3600000)return 'ยังไม่ครบช่วงพักที่คุณกำหนดไว้ในแผน (ไม่ใช่เวลาฟื้นตัวสากล)'
- if(recent&&(recent.urgent||recent.afterUrgent||recent.symptoms==='yes'||recent.afterSymptoms==='yes'))return 'มีรายงานอาการผิดปกติล่าสุด • ยังไม่เสนอเพิ่มภาระ'
- return ''
+ dlg.close();render();alert(assess(p.checks,p.hold)[1]+(p.hold?' • ต้องประเมินซ้ำอย่างน้อย 2 วันโดยไม่มีอาการและยืนยันก่อนปลดคำเตือน':''))
 }
 function cardioStep(){
- const r=S.c25kPlan,progress=r?cardioStepProgress(r,S.cardio):null
+ const r=S.c25kPlan
  modal('แผน C25K ของคุณ',small('กรอกช่วงฝึกจากแผนที่ใช้อยู่เอง • ระบบไม่กำหนดความเร็วหรือเลื่อนสัปดาห์อัตโนมัติ')+
- (progress?small('ช่วงฉบับ '+r.version+' • วันที่ทำครบและติดตามอาการแล้ว '+progress.n+' / '+progress.required)+(progress.last?btn('ติดตามอาการวันถัดไป','cardioFollowup('+S.cardio.indexOf(progress.last)+')','link'):''):'')+
  '<label>ชื่อช่วง / สัปดาห์<input id="stepName" maxlength="80" value="'+esc(r?.label??'')+'"></label>'+
- '<div class="form">'+numeric('stepRun','วิ่ง/รอบ (วินาที)',0,7200,1,r?.run??'')+numeric('stepWalk','เดิน/รอบ (วินาที)',0,7200,1,r?.walk??'')+numeric('stepRounds','จำนวนรอบ',1,100,1,r?.rounds??'')+numeric('stepMin','เวลารวม (นาที)',1,60,1,r?.min??'')+
- numeric('stepSessions','จำนวนวันทำครบตามแผนก่อนเปลี่ยน',1,30,1,r?.sessions??1)+numeric('stepGap','ช่วงพักก่อนเพิ่มภาระ (ชม.)',0,168,1,r?.gapHours??24)+numeric('stepMaxRpe','Session RPE สูงสุดตามแผน (ถ้ามี)',0,10,1,r?.maxRpe??'')+'</div>'+
- '<label>ความเร็ว / ความหนักตามแผน (ถ้ามี)<input id="stepPace" maxlength="100" value="'+esc(r?.pace??'')+'"></label>'+
- small('จำนวนวันและช่วงพักเป็นค่าที่คุณปรับจากแผนที่ใช้ ไม่ใช่เกณฑ์รับรองความปลอดภัย; หากไม่ทราบให้คงช่วงเดิมและตรวจแผนต้นฉบับ')+
+ '<div class="form">'+numeric('stepRun','วิ่ง/รอบ (วินาที)',0,7200,1,r?.run??'')+numeric('stepWalk','เดิน/รอบ (วินาที)',0,7200,1,r?.walk??'')+numeric('stepRounds','จำนวนรอบ',1,100,1,r?.rounds??'')+numeric('stepMin','เวลารวม (นาที)',1,60,1,r?.min??'')+'</div>'+
  actions(btn('บันทึกช่วงนี้','saveCardioStep()','primary')+btn('กลับ','cardioForm()'))+small(statusNow()[1]))
 }
 function saveCardioStep(){
- if(readOnly||dlg.querySelector(':invalid'))return alert('ตรวจช่วงค่า')
- const r={label:$('#stepName').value.trim(),run:readN('stepRun'),walk:readN('stepWalk'),rounds:readN('stepRounds'),min:readN('stepMin'),sessions:readN('stepSessions'),gapHours:readN('stepGap'),maxRpe:readN('stepMaxRpe'),pace:$('#stepPace').value.trim()}
+ const r={label:$('#stepName').value.trim(),run:readN('stepRun'),walk:readN('stepWalk'),rounds:readN('stepRounds'),min:readN('stepMin')}
+ if(!validCardioStep(r)||r.min>S.plan.c.cap)return alert('ตรวจชื่อช่วง เวลา และจำนวนรอบให้เหมาะกับกรอบแผน')
  const old=S.c25kPlan
- r.id=old?.id??'c25k-'+uid();r.version=old?old.version+Number(stepSignature(old)!==stepSignature(r)):1
- if(!validCardioStep(r)||r.min>S.plan.c.cap)return alert('ตรวจชื่อช่วง เวลา จำนวนรอบ และเกณฑ์ในกรอบแผน')
- const why=cardioAdvanceReason(old,r,S.cardio,S.p)
- if(cardioIncrease(old,r)&&(why||recovery(S.logs,S.p)[0]!==1))return alert(why||'ข้อมูลความพร้อมยังไม่เพียงพอ • คงช่วงเดิมก่อน')
- if(cardioIncrease(old,r)&&!confirm('ยืนยันเปลี่ยนช่วงตามแผนของคุณหลังตรวจความหนัก อาการ และการฟื้นตัว? แอปไม่ได้รับรองว่าเหมาะสมรายบุคคล'))return
+ const increase=old&&(r.run*r.rounds>old.run*old.rounds||r.run>old.run||r.min>old.min)
+ if(increase&&(recovery(S.logs,S.p)[0]!==1||!S.cardio.some(a=>a.stepLabel===old.label&&a.complete)))return alert('ยังไม่มีผลครบช่วงเดิมและข้อมูลพร้อมฝึก • คงช่วงเดิมก่อน')
+ if(increase&&!confirm('ยืนยันเปลี่ยนเป็นช่วงที่หนักขึ้นจากแผนของคุณ?'))return
  S.c25kPlan=r;if(!save()){S.c25kPlan=old;return}
  cardioForm()
 }
 function validCardioStep(r){
- return !!r&&typeof r.label==='string'&&r.label.length>0&&r.label.length<=80&&[r.run,r.walk,r.rounds,r.min].every(Number.isInteger)&&r.run>=0&&r.walk>=0&&r.run+r.walk>0&&r.rounds>=1&&r.rounds<=100&&r.min>=1&&r.min<=60&&(r.run+r.walk)*r.rounds<=r.min*60&&
- (r.id===undefined||typeof r.id==='string'&&/^c25k-[a-z0-9-]{1,80}$/.test(r.id)&&Number.isInteger(r.version)&&r.version>=1&&Number.isInteger(r.sessions)&&r.sessions>=1&&r.sessions<=30&&Number.isInteger(r.gapHours)&&r.gapHours>=0&&r.gapHours<=168&&(r.maxRpe===null||Number.isInteger(r.maxRpe)&&r.maxRpe>=0&&r.maxRpe<=10)&&typeof r.pace==='string'&&r.pace.length<=100)
+ return !!r&&typeof r.label==='string'&&r.label.length>0&&r.label.length<=80&&[r.run,r.walk,r.rounds,r.min].every(Number.isInteger)&&r.run>=0&&r.walk>=0&&r.run+r.walk>0&&r.rounds>=1&&r.rounds<=100&&r.min>=1&&r.min<=60&&(r.run+r.walk)*r.rounds<=r.min*60
 }
-let selectedCardioStep=null
 function cardioForm(){
- selectedCardioStep=null
  const last=S.cardio.at(-1),step=S.c25kPlan
- const pending=S.cardio.findLastIndex(a=>a.stepId&&!a.afterAt)
- modal('บันทึกคาร์ดิโอ',small('บันทึกสิ่งที่ทำแล้ว • ไม่เพิ่มเซตเวท • ใช้แผน C25K ของคุณเอง ทำช่วงเดิมซ้ำได้เมื่อยังไม่พร้อม • กดใช้ช่วงที่บันทึกก่อนลงข้อมูลเพื่อผูกกับฉบับแผน')+actions(btn(step?'แก้ช่วง '+esc(step.label):'ตั้งช่วง C25K ของฉัน','cardioStep()')+(step?btn('ใช้ช่วงฉบับที่บันทึก','useCardioStep()'):''))+
- (pending>=0?btn('ติดตามอาการวันถัดไป','cardioFollowup('+pending+')','link'):'')+
+ modal('บันทึกคาร์ดิโอ',small('บันทึกสิ่งที่ทำแล้ว • ไม่เพิ่มเซตเวท • ใช้แผน C25K ของคุณเอง ทำช่วงเดิมซ้ำได้เมื่อยังไม่พร้อม')+actions(btn(step?'แก้ช่วง '+esc(step.label):'ตั้งช่วง C25K ของฉัน','cardioStep()')+(step?btn('ใช้ช่วงที่บันทึก','useCardioStep()'):''))+
  sel('กิจกรรม',last?.kind??'เดิน',['เดิน','วิ่ง','เดินสลับวิ่ง · C25K','จักรยาน','อื่น ๆ'],'toggleIntervals()','activity')+
- '<div class="form">'+numeric('mins','เวลารวม (นาที)',1,1440)+numeric('effort','Session RPE 0–10 (ทั้งกิจกรรม)',0,10)+'</div><div class="form" id="intervals">'+numeric('run','วิ่ง / รอบ (วินาที)',0,7200,1,last?.run??'')+numeric('walk','เดิน / รอบ (วินาที)',0,7200,1,last?.walk??'')+numeric('rounds','รอบเต็ม',1,100,1,last?.rounds??'')+'</div>'+
- sel('อาการผิดปกติระหว่าง/หลังทันที','',[['','ยังไม่ระบุ'],['none','ไม่มี'],['yes','มี'],['unknown','ไม่แน่ใจ']],'','cardioSymptoms')+
- '<label class="check"><input type="checkbox" id="cardioUrgent" onchange="if(this.checked)alert(medicalText({kind:&quot;urgent&quot;}))">เจ็บหน้าอก เป็นลม หรือหอบรุนแรงผิดปกติ</label>'+
- '<label>สัปดาห์ / วัน / บันทึก<input id="cnote" maxlength="250"></label><label class="check"><input type="checkbox" id="complete">ทำครบตามแผน</label><label class="check"><input type="checkbox" id="intensityFollowed">อยู่ในช่วงความหนัก/ความเร็วตามแผนของฉัน</label>'+
+ '<div class="form">'+numeric('mins','เวลารวม (นาที)',1,1440)+numeric('effort','Session RPE 0–10',0,10)+'</div><div class="form" id="intervals">'+numeric('run','วิ่ง / รอบ (วินาที)',0,7200,1,last?.run??'')+numeric('walk','เดิน / รอบ (วินาที)',0,7200,1,last?.walk??'')+numeric('rounds','รอบเต็ม',1,100,1,last?.rounds??'')+'</div>'+
+ '<label>สัปดาห์ / วัน / บันทึก<input id="cnote" maxlength="250"></label><label class="check"><input type="checkbox" id="complete">ทำครบตามแผน</label>'+
  actions(btn('บันทึก','saveCardio()','primary'))+small(statusNow()[1]))
  toggleIntervals()
 }
 function useCardioStep(){
  const r=S.c25kPlan;if(!r)return
- selectedCardioStep={id:r.id,version:r.version}
  $('#activity').value='เดินสลับวิ่ง · C25K';toggleIntervals()
  for(const [id,val] of [['mins',r.min],['run',r.run],['walk',r.walk],['rounds',r.rounds],['cnote',r.label]])$('#'+id).value=val
-}
-function cardioFollowup(i){
- const a=S.cardio[i];if(!a)return
- if(dayKey(Date.now())===dayKey(a.time)||Date.now()<a.time)return alert('ติดตามอาการในวันถัดไปหลังฝึก')
- modal('ติดตามอาการหลังคาร์ดิโอ',small(date(a.time)+' · '+esc(a.kind)+' '+a.min+' นาที')+
- sel('อาการผิดปกติหลังวันฝึก',a.afterSymptoms??'',[['','ยังไม่ระบุ'],['none','ไม่มี'],['yes','มี'],['unknown','ไม่แน่ใจ']],'','afterSymptoms')+
- '<label class="check"><input type="checkbox" id="recoveredNext" '+(a.recoveredNext?'checked':'')+'>ฟื้นตัวจากครั้งนั้นแล้วตามความรู้สึกของฉัน</label>'+
- '<label class="check"><input type="checkbox" id="afterUrgent" onchange="if(this.checked)alert(medicalText({kind:&quot;urgent&quot;}))">มีอาการอันตราย เช่น เจ็บหน้าอก เป็นลม หรือหอบผิดปกติรุนแรง</label>'+
- actions(btn('บันทึกติดตาม','saveCardioFollowup('+i+')','primary'))+small('การติดตามไม่ใช่การรับรองความพร้อมทางการแพทย์'))
-}
-function noteCardioPain(p,urgent,hasPain,time){
- if(urgent){latchMedical(p,'urgent',time);if(act()){act().hurt=true;stopTimer()}return}
- if(hasPain&&!medicalGate(p)&&p.hold!=='stop'){p.hold='pain';p.since=time;if(act()){act().hurt=true;stopTimer()}}
-}
-function saveCardioFollowup(i){
- const a=S.cardio[i],time=Date.now();if(readOnly||!a||dayKey(time)===dayKey(a.time)||time<a.time)return
- const v=$('#afterSymptoms').value,urgent=$('#afterUrgent').checked
- if(!['none','yes','unknown'].includes(v)&&!urgent)return alert('ระบุผลติดตาม')
- const old=clone(S)
- Object.assign(a,{afterSymptoms:urgent?'yes':v,recoveredNext:!urgent&&v==='none'&&$('#recoveredNext').checked,afterAt:time,afterUrgent:!!a.afterUrgent||urgent})
- if(urgent)a.afterUrgentAt=time
- else if(a.afterUrgent&&!a.afterUrgentAt)a.afterUrgentAt=old.cardio[i].afterAt??a.time
- noteCardioPain(S.p,urgent,v==='yes',time)
- if(!save()){if(!urgent&&v!=='yes')S=old;return}
- dlg.close();render();if(urgent)alert(medicalText(medicalGate(S.p)))
 }
 function toggleIntervals(){
  const section=$('#intervals')
@@ -166,19 +82,13 @@ function toggleIntervals(){
  section.querySelectorAll('input').forEach(el=>el.disabled=section.hidden)
 }
 function saveCardio(){
- if(readOnly)return
- const urgent=$('#cardioUrgent').checked, symptoms=$('#cardioSymptoms').value||'unknown'
- const a={id:uid(),time:Date.now(),min:readN('mins'),kind:$('#activity').value,rpe:readN('effort'),note:$('#cnote').value,complete:$('#complete').checked,run:readN('run'),walk:readN('walk'),rounds:readN('rounds'),symptoms:urgent?'yes':symptoms,urgent:!!urgent,intensityFollowed:!!$('#intensityFollowed').checked}
- // Store an emergency report even if workout fields are incomplete; never wait for a valid exercise log.
- if(urgent){noteCardioPain(S.p,true,true,a.time);save();alert(medicalText(medicalGate(S.p)))}
+ const a={id:uid(),time:Date.now(),min:readN('mins'),kind:$('#activity').value,rpe:readN('effort'),note:$('#cnote').value,complete:$('#complete').checked,run:readN('run'),walk:readN('walk'),rounds:readN('rounds')}
  if($('#intervals').hidden)a.run=a.walk=a.rounds=null
  if([a.run,a.walk,a.rounds].some(v=>v!==null)&&(!a.rounds||!(a.walk+a.run)))return alert('กรอกเวลาวิ่งหรือเดินและจำนวนรอบ หรือล้างทั้งสามช่อง')
  if(dlg.querySelector(':invalid')||!a.min||(a.run+a.walk)*a.rounds>a.min*60)return alert('ตรวจนาทีรวมและช่วงเดินวิ่ง')
  const b=budget([...S.logs,...S.cardio],S.plan.c)
  if(S.p.scope==='all'&&(b.minutes+a.min>S.plan.c.cap||!b.same&&!b.left)&&!confirm('เกินกรอบแผนรวม ยืนยันเก็บเวลาที่ทำจริง?'))return
- const r=S.c25kPlan
- if(a.kind.includes('C25K')&&r&&selectedCardioStep?.id===r.id&&selectedCardioStep.version===r.version&&a.run===r.run&&a.walk===r.walk&&a.rounds===r.rounds){a.stepLabel=r.label;a.stepId=r.id;a.stepVersion=r.version}
- noteCardioPain(S.p,urgent,symptoms==='yes',a.time)
+ if(a.kind.includes('C25K')&&S.c25kPlan&&a.run===S.c25kPlan.run&&a.walk===S.c25kPlan.walk&&a.rounds===S.c25kPlan.rounds)a.stepLabel=S.c25kPlan.label
  S.cardio.push(a);if(save()){dlg.close();render();toast('บันทึกคาร์ดิโอแล้ว')}else S.cardio.pop()
 }
 let prCache
@@ -205,7 +115,7 @@ function summaryExtra(){
  small('ตามแผนที่เริ่ม '+adherence(logs).sets+' • ลอง '+sets.length+' • สำเร็จ '+done.length+' เซต • มี RPE '+done.filter(s=>s.rpe!=='').length+' เซต')+
  table(['กล้ามเนื้อ','ตรง','รอง','รวมโดยประมาณ','วันตรง'],coverage(done,S.p).map(m=>[m.name,m.d,m.ind,fmt(m.weighted),m.freq]))+
  small('รวม = ตรง + '+S.p.factor+' × รอง • ศูนย์คือยังไม่มีเซตที่จำแนกได้ ไม่ใช่หลักฐานว่าไม่ได้ใช้งาน')+
- cardio.map(a=>'<p>'+date(a.time)+' · '+esc(a.kind)+' '+a.min+' นาที • RPE '+(a.rpe??'—')+' • '+(a.complete?'ครบ':'บางส่วน')+small((a.run??'—')+' / '+(a.walk??'—')+' วินาที × '+(a.rounds??'—')+' • '+esc(a.note)+(a.stepId?' • แผนฉบับ '+a.stepVersion:'')+' • อาการ: '+({none:'ไม่มี',yes:'มี',unknown:'ไม่แน่ใจ'}[a.symptoms]??'ไม่ระบุ')+(a.afterAt?' • ติดตาม: '+({none:'ไม่มีอาการ',yes:'มีอาการ',unknown:'ไม่แน่ใจ'}[a.afterSymptoms]??'ไม่ระบุ'):'')+(a.urgent||a.afterUrgent?' • เคยรายงานอาการอันตราย':''))+(a.stepId&&dayKey(Date.now())!==dayKey(a.time)?btn('ติดตามอาการ','cardioFollowup('+S.cardio.indexOf(a)+')','link'):'')+btn('ลบคาร์ดิโอ',"removeEntry('cardio',"+S.cardio.indexOf(a)+")",'link danger')+'</p>').join('')+
+ cardio.map(a=>'<p>'+date(a.time)+' · '+esc(a.kind)+' '+a.min+' นาที • RPE '+(a.rpe??'—')+' • '+(a.complete?'ครบ':'บางส่วน')+small((a.run??'—')+' / '+(a.walk??'—')+' วินาที × '+(a.rounds??'—')+' • '+esc(a.note))+btn('ลบคาร์ดิโอ',"removeEntry('cardio',"+S.cardio.indexOf(a)+")",'link danger')+'</p>').join('')+
  '<details><summary>สถิติสูงสุดทุกสัปดาห์ • โหลดรวม</summary>'+table(['ท่า','กก.','ครั้งที่โหลดนี้','Epley v1'],[...records].map(([k,v])=>[db[k.split('|')[0]].name+(k.endsWith('legacy')?' (เดิม)':''),v.max,v.reps,v.estimate?fmt(v.estimate):'—']))+'</details>'+end
 }
 function equipmentChecks(){
@@ -260,8 +170,8 @@ function rmOutput(){
  const v=estimate(f,w,r,rmRir)
  if(!v)return warn('จำนวนครั้งรวม RIR ต้องไม่เกิน 10')
  return '<div class="rmScore"><span>'+f+' • '+(rmRir?'จำลอง RIR +'+rmRir:'ประมาณการ')+'</span><strong>'+v.toFixed(2)+' กก.</strong></div>'+
- table(['สมการ v1','ไม่ปรับ','จำลอง RIR'],Object.keys(formulas).map(k=>[k,estimate(k,w,r).toFixed(2),estimate(k,w,r,rmRir).toFixed(2)]))+
- actions(btn('เก็บการคำนวณ','storeMax(false)'))+small('ค่าจำลองจากจำนวนครั้ง + RIR ไม่ใช่ผลทดสอบ 1RM; Epley/Brzycki ใช้ variant v1 (ดู EVIDENCE). ไม่ใช้เพื่อรับรองว่าควรยกน้ำหนักนั้น')+small('ปัดลงจาก '+S.p.minimumKg+' กก. ทีละ '+S.p.step+' กก. • ไม่ใช่คำสั่งให้ยกสูงสุด')+
+ table(['สมการ v1','ไม่ปรับ','รวม RIR'],Object.keys(formulas).map(k=>[k,estimate(k,w,r).toFixed(2),estimate(k,w,r,rmRir).toFixed(2)]))+
+ actions(btn('เก็บการคำนวณ','storeMax(false)'))+small('ปัดลงจาก '+S.p.minimumKg+' กก. ทีละ '+S.p.step+' กก. • ไม่ใช่คำสั่งให้ยกสูงสุด')+
  table(['สัดส่วน','ค่าดิบ (กก.)','ขั้นที่มี'],Array.from({length:11},(_,i)=>{const n=50+i*5,raw=v*n/100;return [n+'%',raw.toFixed(2),feasible(raw,S.p.minimumKg,S.p.step)??'—']}))
 }
 function storeMax(single){
@@ -322,15 +232,7 @@ function migrate(z){
   const n=a[k],scale=['sleep','ready','recovered'].includes(k)
   if(n!==null&&(!Number.isInteger(n)||n<(scale?1:0)||n>(scale?5:10)))throw Error('score')
  }
- if(z.c25kPlan){if(!validCardioStep(z.c25kPlan))throw Error('cardio plan');upgradeCardioStep(z.c25kPlan);if(!validCardioStep(z.c25kPlan))throw Error('cardio plan')}
- for(const a of z.cardio){
-  if(a.stepId!==undefined&&(!/^c25k-[a-z0-9-]{1,80}$/.test(a.stepId)||!Number.isInteger(a.stepVersion)||a.stepVersion<1))throw Error('cardio step identity')
-  for(const k of ['symptoms','afterSymptoms'])if(a[k]!==undefined&&!['none','yes','unknown'].includes(a[k]))throw Error('cardio symptoms')
-  for(const k of ['urgent','afterUrgent','intensityFollowed','recoveredNext'])if(a[k]!==undefined&&typeof a[k]!=='boolean')throw Error('cardio state')
-  if(a.afterAt!==undefined&&(!Number.isSafeInteger(a.afterAt)||a.afterAt<a.time))throw Error('cardio followup')
-  if(a.afterUrgentAt!==undefined&&(!a.afterUrgent||!Number.isSafeInteger(a.afterUrgentAt)||a.afterUrgentAt<a.time||a.afterUrgentAt>a.afterAt))throw Error('cardio urgent event')
- }
- reconcileMedical(z)
+ if(z.c25kPlan&&!validCardioStep(z.c25kPlan))throw Error('cardio plan')
  if(z.active&&!z.active.xs.length)throw Error('session')
  if(!Object.hasOwn(formulas,z.p.formula)||!['all','weights'].includes(z.p.scope)||!['','pain','stop','reduce','rest'].includes(z.p.hold)||!z.p.changes||z.p.factor>1||z.p.buffer<3||z.p.buffer>10)throw Error('prefs')
  if(z.counts&&(z.counts.logs!==z.logs.length||z.counts.cardio!==z.cardio.length||z.counts.sets!==attempts(z.logs).length))throw Error('count')
@@ -347,7 +249,7 @@ function setIdentifiers(l){
  })
 }
 function packet(){
- return JSON.stringify({...S,appVersion:'3.5.0-preview',exportedAt:new Date().toISOString(),counts:{logs:S.logs.length,sets:attempts(S.logs).length,cardio:S.cardio.length}})
+ return JSON.stringify({...S,appVersion:'3.4.0-preview',exportedAt:new Date().toISOString(),counts:{logs:S.logs.length,sets:attempts(S.logs).length,cardio:S.cardio.length}})
 }
 function mergeData(current,incoming){
  const next=clone(current);delete next.counts
@@ -364,7 +266,6 @@ function mergeData(current,incoming){
   if(next.custom[id]&&next.custom[id]!==n)throw Error('conflict')
   next.custom[id]=n
  }
- carryMedicalGate(next,incoming)
  return migrate(next)
 }
 async function restore(file){
@@ -376,34 +277,22 @@ async function restore(file){
   const option=prompt('พบเวท '+incoming.logs.length+' ครั้ง • คาร์ดิโอ '+incoming.cardio.length+' ครั้ง • คำนวณ '+incoming.estimates.length+' รายการ\n1 รวมเฉพาะประวัติที่จบแล้ว (หยุดหาก ID ขัดกัน)\n2 แทนที่ทั้งหมด รวมแผนและรายการค้าง','1')
   if(!['1','2'].includes(option))return
   const z=option==='1'?mergeData(S,incoming):incoming
-  carryMedicalGate(z,S)
   if(!confirm('สำรองชุดปัจจุบันแล้วนำเข้า? ตรวจไฟล์ดาวน์โหลดก่อนล้างข้อมูล'))return
   downloadFile(false);writeBase(z);location.reload()
  }catch{alert('นำเข้าไม่ได้ • ตรวจเวอร์ชัน ขนาด รายการค้าง รหัสซ้ำ และพื้นที่ว่าง ข้อมูลเดิมยังอยู่')}
  finally{for(const id of keys.splice(original))delete db[id];registerCustom(S.custom)}
 }
-function coverageGaps(plan,start=0,p=S.p){
- const cov=coverage(planned(upcoming(plan,start,plan.c.days)),p).slice(0,13)
- return {none:cov.filter(m=>!m.d&&!m.ind),indirectOnly:cov.filter(m=>!m.d&&m.ind),cov}
-}
-function coverageNotice(plan,start){
- const g=coverageGaps(plan,start),names=list=>list.map(m=>m.name).join(', ')
- return (g.none.length?warn('รอบแผนนี้ยังไม่มีเซตตรงหรือเซตรองในทะเบียน: '+names(g.none)):'')+
- (g.indirectOnly.length?small('มีเฉพาะเซตรองโดยประมาณ: '+names(g.indirectOnly)):'')+
- (g.none.length||g.indirectOnly.length?small('เป็นช่องว่างการจัดสรร ไม่ใช่การวินิจฉัยว่ากล้ามไม่พัฒนา • พิจารณาแก้แผน ลดความสำคัญของมัดเน้น หรือเพิ่มเวลาเมื่อพร้อม ไม่เพิ่มเซตอัตโนมัติ'):'')+
- small('ทะเบียนกล้ามเนื้อ v2 • วิเคราะห์ใหม่จากท่าและเซตเดิม; ค่าถ่วงอาจต่างจากรุ่นก่อน ไม่ใช่ปริมาณกระตุ้นจริง')
-}
 function priorityPanel(plan,start=S.idx,showBudget=true){
  const m=priorityReport(plan,S.p,start),b=budget(scopeLogs(),plan.c)
  const draft=muscleIds[focusIndex(S.p)]??'none'
- const notice=(draft!==m.id?small('ค่าที่ตั้งไว้: '+focusName(focusIndex(S.p))+' • ใช้เมื่อสร้าง/ยืนยันแผนใหม่'):'')+coverageNotice(plan,start)
+ const notice=draft!==m.id?small('ค่าที่ตั้งไว้: '+focusName(focusIndex(S.p))+' • ใช้เมื่อสร้าง/ยืนยันแผนใหม่'):''
  if(!m.id)return small('แผนเดิมไม่ระบุค่าเน้นที่ใช้สร้าง • สร้างใหม่เพื่อบันทึกเจตนาของแผน')+notice
  if(m.f===13)return small('กล้ามเนื้อเน้นในแผน: ไม่เน้น')+notice
- const status={MET:'ถึงเป้าจัดสรร',PARTIAL:'จัดสรรได้บางส่วน',UNMET:'ยังไม่ถึงเป้าจัดสรร',NOT_APPLICABLE:'ไม่ประเมิน'}
+ const status={MET:'ถึงเป้า',PARTIAL:'ได้บางส่วน',UNMET:'ยังไม่ถึงเป้า',NOT_APPLICABLE:'ไม่ประเมิน'}
  const reasons={recovery_or_reduced:'คงข้อจำกัดของแผนลดภาระ/การฟื้นตัว ไม่ไล่ตามเป้า',no_eligible_direct:'ไม่มีท่าตรงที่ผ่านข้อจำกัด',bounded_search_or_manual_edit:'ยังไม่พบการจัดสรรที่ครบเป้าภายใต้เวลา ท่าที่รักษาไว้ และข้อจำกัดการเพิ่มภาระ หรือมีการแก้แผน',met:''}
  const remaining=priorityReport(plan,S.p,start,b.left)
  return '<p><b>'+focusName(m.f)+' · '+m.freq+' / '+m.ft+' วันฝึกตรง • '+status[m.frequencyStatus]+'</b><br>ตรง '+m.d+' / '+m.dt+' เซต • '+status[m.volumeStatus]+' · รอง '+m.ind+' เซต'+(S.p.fractional?' · ถ่วงน้ำหนัก ≈ '+fmt(m.weighted):'')+'</p>'+
- small('ประมาณ '+m.n+' วันฝึกเวทถัดไป • เป้าหมาย 1/4 เซตตรงและความถี่ 1/2 วันเป็นกฎจัดสรร ไม่ใช่ขั้นต่ำหรือปริมาณที่เหมาะสมที่สุดทางสรีรวิทยา')+
+ small('ประมาณ '+m.n+' วันฝึกเวทถัดไป • เป้าหมายเป็นกฎออกแบบแผน ไม่ใช่ค่าขั้นต่ำทางสรีรวิทยา')+
  (m.frequencyStatus!=='MET'||m.volumeStatus!=='MET'?warn('ยังไม่ถึงเป้าทั้งหมด • '+(reasons[m.reason]||'ตรวจข้อจำกัด')):'')+
  (showBudget?small(b.left?'วันใหม่ที่เหลือตามโควตาสัปดาห์นี้ '+b.left+' วัน • คาดว่าฝึกตรง '+remaining.freq+' / '+remaining.ft+' วัน และ '+remaining.d+' / '+remaining.dt+' เซต (ไม่รวมการฝึกเพิ่มในวันเดิม)':'ไม่มีโควตาวันใหม่เหลือในสัปดาห์นี้ • N/A'):'')+
  (m.hardValidity==='INVALID'?warn('แผนขัดกับกรอบเวลา อุปกรณ์ หรือโครงสร้าง'):'')+notice
@@ -413,7 +302,7 @@ function planFacts(plan){
  return priorityPanel(plan,bestDay(plan))+
  (plan.focusSpec?.baseline!=null?small('เซตรวมก่อนจัดเน้น '+plan.focusSpec.baseline+' → หลังจัด/แก้ '+count(plan.days.flatMap(d=>d.xs))+' เซต (นับชุดต้นแบบ)'):'')+
  small('เวลาประมาณรวมวอร์มอัปและเวลาสำรอง ระหว่างท่าใช้ค่าที่นานกว่าระหว่างพักกับเตรียมอุปกรณ์ หากต้องรอคิวอาจใช้เวลามากขึ้น')+small('สัปดาห์นี้ใช้แล้ว '+b.days+' / '+plan.c.days+' วัน • เพิ่มได้ '+b.left+' วัน • วันนี้ใช้ '+b.minutes+' นาที')+
- small('7 วันล่าสุด '+attempts(S.logs.filter(l=>Date.now()-l.time<604800000)).length+' เซตที่ลอง')+
+ small('7 วันล่าสุด '+attempts(S.logs.filter(l=>Date.now()-l.time<604800000)).length+' เซตที่ลอง • กลุ่มที่ยังไม่มีเซตตรงในรอบใหม่ '+cov.filter(m=>!m.d&&m.name!=='ไม่ระบุ').map(m=>m.name).join(', '))+
  (validPlan(plan,S.p)?'':warn('มีวันที่จัดไม่ได้ ตรวจอุปกรณ์หรือเพิ่มเวลา หากเวลาไม่พอให้พัก'))
 }
 function applyEditor(){

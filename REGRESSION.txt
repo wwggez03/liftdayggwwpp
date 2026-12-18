@@ -1,8 +1,14 @@
-Static build: PASS (15 files)
 npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
-> liftday@3.5.0-preview.1 test
-> node tests/integration.cjs && node tests/matrix.cjs && node tests/migrate.cjs && node tests/sw.cjs && node tests/priority.cjs && node tests/priority-contract.cjs && node tests/academic-contract.cjs
+> liftday@3.4.0-preview.1 build
+> node tests/build.cjs
+
+PASS static build 15 files
+
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> liftday@3.4.0-preview.1 test
+> node tests/integration.cjs && node tests/matrix.cjs && node tests/migrate.cjs && node tests/sw.cjs && node tests/priority.cjs && node tests/priority-contract.cjs
 
 PASS 11 view templates
 PASS 300 configs, equipment, variations, time
@@ -45,8 +51,8 @@ P 3 60 ปกติ ปกติ focus ไหล่ข้าง directDays/sets/
   [ 'Full Body C', 50, 'dl:3 ohp:2 sr:2 lp:2 bi:2' ]
 ]
 All profiles focus: 3-day,60 minute normal
-H อก=3/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/0 | ไหล่หลัง=2/4/6 | หน้าแขน=2/4/6 | หลังแขน=2/4/6 | หน้าขา=3/6/0 | หลังขา=3/6/0 | ก้น=2/4/4 | น่อง=2/4/0 | แกนกลาง=2/4/2 | ปีกหลัง=2/4/4
-P อก=2/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/2 | ไหล่หลัง=2/4/6 | หน้าแขน=2/4/6 | หลังแขน=2/4/8 | หน้าขา=3/7/3 | หลังขา=2/4/3 | ก้น=2/4/7 | น่อง=2/4/0 | แกนกลาง=2/4/5 | ปีกหลัง=2/4/4
+H อก=3/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/0 | ไหล่หลัง=2/4/4 | หน้าแขน=2/4/6 | หลังแขน=2/4/6 | หน้าขา=3/6/0 | หลังขา=3/6/0 | ก้น=2/4/4 | น่อง=2/4/0 | แกนกลาง=2/4/2 | ปีกหลัง=2/4/4
+P อก=2/6/0 | หลังส่วนบน=2/4/0 | ไหล่หน้า=2/4/6 | ไหล่ข้าง=2/4/2 | ไหล่หลัง=2/4/4 | หน้าแขน=2/4/6 | หลังแขน=2/4/8 | หน้าขา=3/7/3 | หลังขา=2/4/3 | ก้น=2/4/7 | น่อง=2/4/0 | แกนกลาง=2/4/5 | ปีกหลัง=2/4/4
 Lateral raise days/sets/indirect across normal schedule with 45/60 min
 H 1 45 1/1/0 sidex1
 H 1 60 1/1/0 sidex1
@@ -107,6 +113,3 @@ MP-02/06 independent oracle: {
 }
 MP-03/06 constrained: { flex: 130, constrained: 1664, invalid: 26, partialCount: 262 }
 PASS MP-01–09 contracts, snapshot/migration, recovery, cardio custom-step validation
-PASS SCI-01/02: all 7 readiness domains, red flag latch, medical self-report, legacy/import/reload/start blocked
-PASS SCI-03/04/05/06/08: coverage, primary/secondary, raw effort, unknown, four distinct comparison outcomes
-PASS SCI-07: stable ID/version, prerequisites, duplicate day, symptom/RPE/follow-up, spacing, readiness and emergency gate

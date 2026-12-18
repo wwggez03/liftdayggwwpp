@@ -1,23 +1,44 @@
-# Liftday 3.5.0 Preview — Academic Integrity Update
-อัปเดต 18 ธันวาคม 2569 จาก ZIP 3.4.0 ที่ตรวจ checksum แล้ว โดยไม่เปลี่ยน SPEC.md; AUDIT.md คือรายงานตรวจสอบฉบับต้นทาง เก็บ source และ ZIP รุ่นก่อนใน backup/. คงโครงสร้าง offline-first PWA, schema v2, localStorage, editor, timer, ข้อจำกัดอุปกรณ์/เวลา, การนับเซต, ประวัติ และสูตร 1RM.
+# Liftday 3.4.0 Preview — Engineering audit / release report (18 ธันวาคม 2569)
 
-| ID | การแก้ไขและการทวนสอบ |
-|---|---|
-| SCI-01 P0 | medicalReview latch แยกจาก hold ทั่วไป, ไม่ auto-release, ต้องรายงานการประเมินจากบุคลากรทางการแพทย์และ latest readiness ครบ; เก็บเหตุการณ์เดิม, เริ่มเวทไม่ได้ระหว่าง gate, บันทึกที่ทำจริงได้, ย้าย legacy stop/unsafe/severe joint history, รวมและคืน backup ไม่ล้าง gate ปัจจุบันโดยเงียบ. |
-| SCI-02 P1 | ครบ 7 domains แยก missing/unknown; ประเมิน red flag ก่อนความครบ; no progression when insufficient. |
-| SCI-03 P1 | coverageNotice ทุกกลุ่ม, ไม่มีเซตตรง/ไม่มีทั้งหลักและรอง, 2 วัน/4 เซตคือเป้าจัดสรร, ไม่เพิ่มเซตรวมเพื่อฝืน quota. |
-| SCI-04 P1 | effortRaw + effortSource; ค่า derived แยก, RPE ≤6 → RIR 4+ ไม่แน่นอน, RIR ≥4 → ไม่แปลง RPE ละเอียด; รักษาข้อมูล legacy; CSV provenance; session RPE แยก. |
-| SCI-05 P1 | taxonomy v2 primary/co-primary/secondary, RDL ก้น+หลังขา, row/squat/deadlift/vertical pull/hip extension notes; ตัวทดแทนไม่เท่ากับ stimulus เดิม. |
-| SCI-06 P1 | สูตรเดิม v1 ผ่าน oracle 2,5,10 reps; แสดง unadjusted e1RM/RIR sensitivity/ผลทดสอบแยก, ไม่ใช้ clearance. |
-| SCI-07 P1 | C25K step identity/version + explicit selection, target sessions, rest gap, intensity/pace optional, session RPE, symptoms/next-day follow-up; legacy same label ไม่ qualify; ไม่เลื่อนอัตโนมัติ. |
-| SCI-08 P2 | comparePerformance แยก improved/declined/unchanged/inconclusive; ตรวจ exercise/context, sets/reps, load convention, rest, effort; product thresholds ไม่ใช่ diagnosis. |
-| SCI-09 P2 | editable warm-up + contextual guidance; use estimated duration; volume-load kg×reps, outcomes and convention preserved. |
-| SCI-10 P2 | registry in app updated with ACSM 2026, targeted references and evidence access limits; AUDIT/EVIDENCE for full mapping. |
- 
-## QA
-- Static build 15 files; syntax, local assets, manifest/icons.
-- npm test ผ่าน integration 11 views/300 config combos, 7 formula oracle, migration/storage/CSV/quota/timer, equipment matrix 3,150, service-worker simulated install/interruption/offline, 260 focus configurations and independent oracle, 1,664 constrained + 130 flex checks. Constrained intentionally include 26 invalid/262 frequency shortfalls (exposed, not mandated to meet target). 
-- academic-contract.cjs targeted SCI-01–08 tests: 7 missing fields separately, medical gate, migration/reload/import/start, effort and comparison, taxonomy, C25K wrong ID/version, duplicate days, symptoms, intensity, follow-up and prerequisites.
-- RESULTS.txt synthetic 10,000 recorded working sets; node VM, not Android. Compare gzip JS sizes and simulated navigation. Navigation slower in this run; new coverage/safety checks add cost. Do not infer mobile latency.
-- No clinician validation, no device QA: Chromium launcher present but executable missing. Tests emulate JS/DOM/storage/SW, not real Android Chrome or accessibility/E2E. Readiness scales and frequency targets remain product heuristics; professional review is user's declaration. Source audit is targeted, not comprehensive systematic review or full retraction-screened appraisal. Changes do not imply medical advice or return-to-sport clearance.
-- Before installation on device, back up JSON; deploy www/ together under HTTPS and test install/update/offline in Android Chrome. If legacy emergency history exists, 3.5 may deliberately re-latch even after older self-reported Ready.
+## ขอบเขตและข้อสรุป
+Source: ZIP 3.3.1 Preview ที่เก็บสำรองไว้ (ทั้งโค้ดและเอกสารเดิม); normative spec: SPEC.md เป็นสำเนาไฟล์ที่ผู้ใช้แนบแบบไม่แก้เนื้อหา (SHA-256 d74ffd753c42c8f73d30a1ee175ca415b57c5d1c4f0c301620d16791e516aa74). เปลี่ยน version เป็น 3.4.0 Preview เนื่องจากเพิ่มระบบจัดสรร ตรวจสอบ และข้อมูลแผน ไม่ใช่การรับรองความพร้อม production. Baseline: build, regression, matrix, migration, SW simulation และ benchmark เดิมรันได้; ข้อจำกัดหลักคือ focus gaps, draft/active mismatch, systematic assertions ไม่ครบ, contextual setup confirmation ขาด, C25K เป็น logger เท่านั้น. ไม่สร้างระบบการแพทย์หรือแผน C25K สำเร็จรูปใหม่.
+
+## Issue / fix register
+| Issue | Severity | Reproduction / root cause | Fix | Regression |
+|---|---|---|---|---|
+| MP frequency inadequate | High | P3/60 3.3.0: D2/I2/f1; 3.3.1 198/208 multi-day met frequency | bounded donor search after initial fit, no exercise drops or total increase, independent final metrics; fix candidate selection across 13 muscles | MP-01–09: 208/208 and 52/52 default cases; 832 starting-window checks |
+| Missing glute direct candidate | Medium | H/P3 glute with only high-stress directed candidates could not be reallocated safely | cable standing hip extension, ankle attachment; qualitative taxonomy, no hip thrust | focus matrix; gear confirmation |
+| Overcount/false pass | High | dashboard used current profile rather than applied plan; rotation and frequency/sets not separate | persisted stable focusSpec; separate frequency/volume/hard state; upcoming cursor vs budget | independent oracle; partial fixture; zero-budget; 130 flexible windows |
+| Unverified equipment details | High | six categories could imply rack/machine/handle not present | per-start confirmation and in-session substitution confirmation; cancellation before session mutation, exclude/replace unavailable exercise | VM existing start/exclusion tests; real dialogs NOT TESTED |
+| Timer clock changes | Medium | clock jump/restore uncertainty could look measured; paused/expired transitions | uncertainty flag, reset/end with unknown measured rest, suppress alarm under uncertainty | legacy timer tests retained; injected clock jump E2E NOT TESTED |
+| C25K progression missing | Medium | only unstructured interval log, no stored phase | user-entered named step, interval validation, no auto-advance, increased step gated by completed + Ready | validator and existing log tests; actual form E2E NOT TESTED |
+| Invalid plan structure | High | validPlan did not reject invalid numeric/duplicate slots | finite bounds, distinct per-day IDs/slots, cap and restriction checks, switch/editor recheck | integration/matrix |
+| Version mismatch | High | changed cache version before meta update, SW simulation failed | synchronized HTML release, cache, assets, manifest URLs, app version | SW simulation and build final PASS |
+
+## 260 normal configuration test (independent prescription oracle)
+Settings: intermediate, normal, hypertrophy goal, straight sets, default broad equipment; no recovery data. Neutral base compared per config and each exercise exposure retained. For all 260, direct frequency and volume targets met (single day target one, multi-day four direct sets); 20 neutral base configurations valid; 832 starting-cursor windows checked, no increased total sets. This does not assert actual muscle stimulus or availability of specific rack/attachment. 1664 additional P3 constraints (64 equipment subsets including empty ×13 ×45/60) had 26 invalid (empty equipment) and 262 frequency shortfalls including these invalid cases; reason statuses retained rather than fabricated pass. 130 flexible windows checked. Baseline 3.3.0 incident reproduced with neutral template: D2/I2/f1, 34 sets. New final: D4/I2/f2, 34 sets; A SQ3/BP3/row2/curl1/crunch1/cable lateral2 (57 min), B BP3/high2/lat2/DB lateral2/tri2 (51 min), C DL3/OHP2/row2/LP2/curl2 (50 min). Same S/B/D exposure and sets. P2/45 lateral 2 days, 4 direct; P3/45 lateral 3 days, 4 direct. Targets heuristic, no mandatory load escalation.
+
+## Requirement coverage / traceability
+PASS means the listed assertions ran, not complete validation of the whole section.
+| Spec | Baseline / updated implementation | Files/tests | Status and limitation |
+|---|---|---|---|
+| 1 AUD | existing build/source/schema/README/manifest inventoried; PR, custom programs, logger retained | BASELINE; build/integration | PASS baseline, no typecheck/lint configured |
+| 2 TRAIN | H/P distinct, 20 neutral prescriptions, 1–5 days, two-day pull allocation, survival fallback | engine, domain; spec/matrix/priority-contract | PASS tested configurations; provisional equipment |
+| 2.1 MP | actual post-fit D/I/F/frequency, stable applied snapshot/legacy neutral migration; reallocate within budget | engine, features, app; priority-contract | PASS 260/260 default; constrained partial intentionally; no global optimization proof; no exact calendar schedule |
+| 3 TIME/RPE | time including warm/transition/rest, same-day/week cap, no workload increase in priority repair | domain/engine/app; spec/matrix | PASS tested caps; actual gym queues and execution uncertain; legacy per-set estimated RIR display retained, not full raw-source RPE/RIR schema |
+| 4 FLEX/SWITCH | rolling order, stored next/active and history, no day debt | app/engine; spec/priority-contract | PASS VM selected scenarios; actual Android scheduling NOT TESTED |
+| 5 VAR/EDIT | directed curated variation, movement/restriction filters, add/edit/delete/reorder/custom/saved/undo/redo | domain/app; spec/matrix | PASS selected cases; full scientific taxonomy review and real editor UI NOT TESTED |
+| 6 LOG/ANALYTICS | warmup distinct; recorded/attempted/failed sets, volume conventions, actual versus planned | engine/features/app; spec/contract | PASS VM fixtures; logger UX not E2E |
+| 7 PROG | same context/effort/recovery gate, load step, user approval, applied priority snapshot | domain/app; spec | PASS core fixtures; all long-term plateau cases and physiological validity NOT TESTED |
+| 8 REC | Insufficient/Ready/Mild/Accumulated/Required/STOP; pain hold; priority repair disabled in reduced state | domain/app; spec/contract | PASS selected deterministic fixtures; not clinical validated |
+| 9 CALC | 7 formulas & raw range 2–10, confirmed single separate; legacy stored adjusted r1 allowed for migration if previously valid | domain/features; spec | PASS numerical fixtures; full provenance/table comparison pending (EVIDENCE) |
+| 10 TIMER/CARDIO | persisted timer/one alert, clock uncertainty, personal C25K step, no forced advance, separate cardio | app/features; integration/migrate/contract | PASS basic VM, C25K validator; real alarm, clock jump, full UI/step transition NOT TESTED |
+| 11 EVID | earlier evidence register plus rechecked reference metadata; heuristic ID & limits | EVIDENCE | PARTIAL: no full-text/clinical evidence validation |
+| 12 DATA | v2 preserved, stable ID mapping, validates restore, malformed/quota/orphan fixtures, legacy v1 fixture with unfinished session | app/features; migrate/spec | PASS VM; persistent storage on actual device/blocked-tab behavior NOT TESTED |
+| 13 SEC/PWA | escaped text, CSV prefix safety, local-only no third-party runtime, SW shell versioned | app/sw/pwa; spec/sw/build | PASS simulation and static; browser network/offline cold install/update/permission NOT TESTED |
+| 14 UX/PERF | responsive existing UI, priority compact feedback, 20-cycle benchmark | app/phone.css/perf; spec | PASS VM templates and performance, not real layout; 320px/200%/screen reader BLOCKED |
+| 15 Gate | isolated fixtures, independent oracle, clean archive regression, checksum | tests/REGRESSION | PASS listed exact tests; physical Android/E2E BLOCKED (chromium wrapper exists but actual executable unavailable); not all semicolon subcases fully asserted |
+| 16 Deliverables | complete static www/source, lockfile, old ZIPs, spec, documentation, reports, checksums | ZIP | Delivered Preview; no production recommendation |
+
+## Release gate / performance
+Run `npm run build && npm test` after clean extraction. Tests do not call external services or write real user data. Existing matrix: 3,150 cases of nonempty equipment combinations, 256/256 two-day pull cases under tested constraints. Benchmark in Node VM with simulated storage, 10,000 synthetic sessions × 1 set / 20 cycles and 100 journal writes; this is not Android frame time or storage capacity validation. See RESULTS.txt; data serialized exceeds 5 MB in 10k-session test, localStorage may exhaust quota on real sites; migration to IndexedDB not implemented, export periodically. Actual performance modest regression from added functionality, not claim faster. Browser executable missing, no real viewport/accessibility/E2E; release remains Preview. No APK or hosted deployment.
