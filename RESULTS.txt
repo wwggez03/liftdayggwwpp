@@ -1,33 +1,17 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
 
-> liftday@3.1.0-preview.1 build
-> node tests/build.cjs
+> liftday@3.5.0-preview.1 bench
+> node tests/perf.cjs ../upgrade340/www
 
-PASS static build 15 files
-
-> liftday@3.1.0-preview.1 test
-> node tests/integration.cjs && node tests/sw.cjs
-
-PASS 11 view templates
-PASS 300 configs, equipment, variations, time
-PASS 7 formula displays, domain, scaling, VL
-PASS recovery, progression, calendar
-PASS start, timer, commit, restore, duplicate, v1, orphan, CSV, editor
-PASS quota, retry
-PASS reload
-PASS SW simulated install, interruption, scoped cleanup, offline shell and 14 assets
-
-> liftday@3.1.0-preview.1 bench
-> node tests/perf.cjs
-
-../base/www {
-  gzipJS: 47413,
-  jsonChars: 1326137,
-  navMedianMs: '8.49',
-  journalP95ms: '0.127'
+../upgrade340/www {
+  gzipJS: 71832,
+  jsonChars: 2741352,
+  navMedianMs: '5.38',
+  journalP95ms: '0.119'
 }
 www {
-  gzipJS: 60977,
-  jsonChars: 2740806,
-  navMedianMs: '28.38',
-  journalP95ms: '0.252'
+  gzipJS: 79253,
+  jsonChars: 2741393,
+  navMedianMs: '9.28',
+  journalP95ms: '0.122'
 }
